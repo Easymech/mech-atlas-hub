@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X, Wrench, User, Heart, Bell } from "lucide-react";
+import { Menu, X, Wrench, User, Heart, Bell, LogOut, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, isLoading } = useAuth();
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -42,19 +44,40 @@ export function Header() {
 
           {/* Desktop Actions */}
           <div className="hidden md:flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
-              <Heart className="w-5 h-5" />
-            </Button>
-            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
-              <Bell className="w-5 h-5" />
-            </Button>
-            <Button variant="steel" size="sm" className="ml-2">
-              <User className="w-4 h-4 mr-2" />
-              Entrar
-            </Button>
-            <Button variant="industrial" size="sm">
-              Cadastrar
-            </Button>
+            {isLoading ? (
+              <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+            ) : user ? (
+              <>
+                <Link to="/minha-conta">
+                  <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
+                    <Heart className="w-5 h-5" />
+                  </Button>
+                </Link>
+                <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
+                  <Bell className="w-5 h-5" />
+                </Button>
+                <Link to="/minha-conta">
+                  <Button variant="industrial" size="sm" className="ml-2">
+                    <User className="w-4 h-4 mr-2" />
+                    Minha Conta
+                  </Button>
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link to="/login">
+                  <Button variant="steel" size="sm" className="ml-2">
+                    <User className="w-4 h-4 mr-2" />
+                    Entrar
+                  </Button>
+                </Link>
+                <Link to="/cadastro">
+                  <Button variant="industrial" size="sm">
+                    Cadastrar
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -108,13 +131,28 @@ export function Header() {
                 Diagnóstico
               </Link>
               <div className="flex gap-2 px-4 pt-4 mt-2 border-t border-border">
-                <Button variant="steel" size="sm" className="flex-1">
-                  <User className="w-4 h-4 mr-2" />
-                  Entrar
-                </Button>
-                <Button variant="industrial" size="sm" className="flex-1">
-                  Cadastrar
-                </Button>
+                {user ? (
+                  <Link to="/minha-conta" className="flex-1" onClick={() => setMobileMenuOpen(false)}>
+                    <Button variant="industrial" size="sm" className="w-full">
+                      <User className="w-4 h-4 mr-2" />
+                      Minha Conta
+                    </Button>
+                  </Link>
+                ) : (
+                  <>
+                    <Link to="/login" className="flex-1" onClick={() => setMobileMenuOpen(false)}>
+                      <Button variant="steel" size="sm" className="w-full">
+                        <User className="w-4 h-4 mr-2" />
+                        Entrar
+                      </Button>
+                    </Link>
+                    <Link to="/cadastro" className="flex-1" onClick={() => setMobileMenuOpen(false)}>
+                      <Button variant="industrial" size="sm" className="w-full">
+                        Cadastrar
+                      </Button>
+                    </Link>
+                  </>
+                )}
               </div>
             </nav>
           </div>
