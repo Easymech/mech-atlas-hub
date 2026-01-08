@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SearchBar } from "@/components/SearchBar";
@@ -10,6 +11,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2, FileText, BookOpen, FolderOpen, LayoutGrid } from "lucide-react";
 
 export default function Busca() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { addToHistory } = useSearchHistory();
   const [filters, setFilters] = useState<ContentFilters>({});
@@ -141,6 +143,7 @@ export default function Busca() {
                       type={content.type}
                       views={content.views}
                       imageUrl={content.image_url || undefined}
+                      onClick={() => navigate(`/conteudo/${content.id}`)}
                     />
                   ))}
                 </div>
