@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      contents: {
+        Row: {
+          brand: string | null
+          created_at: string
+          description: string | null
+          file_url: string | null
+          id: string
+          image_url: string | null
+          machine_type: string | null
+          model: string | null
+          system: string | null
+          title: string
+          type: string
+          updated_at: string
+          views: number | null
+          year: number | null
+        }
+        Insert: {
+          brand?: string | null
+          created_at?: string
+          description?: string | null
+          file_url?: string | null
+          id?: string
+          image_url?: string | null
+          machine_type?: string | null
+          model?: string | null
+          system?: string | null
+          title: string
+          type: string
+          updated_at?: string
+          views?: number | null
+          year?: number | null
+        }
+        Update: {
+          brand?: string | null
+          created_at?: string
+          description?: string | null
+          file_url?: string | null
+          id?: string
+          image_url?: string | null
+          machine_type?: string | null
+          model?: string | null
+          system?: string | null
+          title?: string
+          type?: string
+          updated_at?: string
+          views?: number | null
+          year?: number | null
+        }
+        Relationships: []
+      }
       favorites: {
         Row: {
           content_description: string | null
