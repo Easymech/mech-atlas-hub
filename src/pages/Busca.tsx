@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { SearchBar } from "@/components/SearchBar";
+import { SearchBar, SearchFilters } from "@/components/SearchBar";
 import { ContentCard } from "@/components/ContentCard";
 import { useContents, useContentCounts, ContentFilters, ITEMS_PER_PAGE, SortOption } from "@/hooks/useContents";
 import { useAuth } from "@/contexts/AuthContext";
@@ -38,13 +38,7 @@ export default function Busca() {
 
   const { data: counts } = useContentCounts(filters);
 
-  const handleSearch = (query: string, searchFilters: {
-    brand: string;
-    model: string;
-    year: string;
-    machineType: string;
-    system: string;
-  }) => {
+  const handleSearch = (query: string, searchFilters: SearchFilters) => {
     const newFilters: ContentFilters = {
       query: query || undefined,
       brand: searchFilters.brand || undefined,
@@ -55,10 +49,10 @@ export default function Busca() {
     };
     
     setFilters(newFilters);
-    setCurrentPage(1); // Reset to first page on new search
+    setCurrentPage(1);
 
-    // Save to search history if user is logged in
-    if (user && query) {
+    // Save to search history if user is logged in and has a query
+    if (user && query && query.length >= 3) {
       addToHistory(query, searchFilters);
     }
   };
@@ -122,10 +116,13 @@ export default function Busca() {
         {/* Search Section */}
         <section className="py-8 px-4 bg-gradient-steel border-b border-border">
           <div className="container mx-auto">
-            <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-6 text-center">
+            <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2 text-center">
               Buscar <span className="text-gradient-industrial">Conteúdo Técnico</span>
             </h1>
-            <SearchBar onSearch={handleSearch} />
+            <p className="text-muted-foreground text-center mb-6 text-sm">
+              Os resultados aparecem automaticamente enquanto você digita
+            </p>
+            <SearchBar onSearch={handleSearch} isLoading={isLoading} />
           </div>
         </section>
 
