@@ -22,6 +22,8 @@ import {
   Droplets,
   CircuitBoard,
 } from "lucide-react";
+import { useRelatedContents } from "@/hooks/useRelatedContents";
+import { RelatedContents } from "@/components/RelatedContents";
 
 const typeLabels: Record<string, { label: string; color: string }> = {
   diagram: { label: "Diagrama", color: "hsl(185, 100%, 50%)" },
@@ -42,6 +44,13 @@ export default function ConteudoDetalhes() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
+
+  // Fetch related contents
+  const { data: relatedContents, isLoading: isLoadingRelated } = useRelatedContents({
+    contentId: id || "",
+    brand: undefined, // Will be set after content loads
+    machineType: undefined,
+  });
 
   // Fetch content details
   const { data: content, isLoading, error } = useQuery({
@@ -149,6 +158,38 @@ export default function ConteudoDetalhes() {
   }
 
   const typeInfo = typeLabels[content.type] || typeLabels.diagram;
+
+  // Related contents section component
+  function RelatedContentsSection({
+    contentId,
+    brand,
+    machineType,
+  }: {
+    contentId: string;
+    brand: string | null;
+    machineType: string | null;
+  }) {
+    const { data: relatedContents, isLoading } = useRelatedContents({
+      contentId,
+      brand,
+      machineType,
+      limit: 4,
+    });
+
+    if (!brand && !machineType) return null;
+    if (!isLoading && (!relatedContents || relatedContents.length === 0)) return null;
+
+    return (
+      <section className="py-8 px-4 bg-secondary/30">
+        <div className="container mx-auto">
+          <h2 className="text-xl font-bold text-foreground mb-6">
+            Conteúdos Relacionados
+          </h2>
+          <RelatedContents contents={relatedContents || []} isLoading={isLoading} />
+        </div>
+      </section>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -318,6 +359,13 @@ export default function ConteudoDetalhes() {
             </div>
           </div>
         </section>
+
+        {/* Related Contents */}
+        <RelatedContentsSection
+          contentId={content.id}
+          brand={content.brand}
+          machineType={content.machine_type}
+        />
 
         {/* Login prompt for non-authenticated users */}
         {!user && (
