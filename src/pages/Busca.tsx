@@ -4,12 +4,19 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SearchBar } from "@/components/SearchBar";
 import { ContentCard } from "@/components/ContentCard";
-import { useContents, useContentCounts, ContentFilters, ITEMS_PER_PAGE } from "@/hooks/useContents";
+import { useContents, useContentCounts, ContentFilters, ITEMS_PER_PAGE, SortOption } from "@/hooks/useContents";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSearchHistory } from "@/hooks/useSearchHistory";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Loader2, FileText, BookOpen, FolderOpen, LayoutGrid, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Loader2, FileText, BookOpen, FolderOpen, LayoutGrid, ChevronLeft, ChevronRight, ArrowUpDown } from "lucide-react";
 
 export default function Busca() {
   const navigate = useNavigate();
@@ -18,13 +25,15 @@ export default function Busca() {
   const [filters, setFilters] = useState<ContentFilters>({});
   const [activeType, setActiveType] = useState<string>("all");
   const [currentPage, setCurrentPage] = useState(1);
+  const [sortBy, setSortBy] = useState<SortOption>("views");
 
   const { data: paginatedData, isLoading, error } = useContents(
     {
       ...filters,
       type: activeType !== "all" ? activeType : undefined,
     },
-    currentPage
+    currentPage,
+    sortBy
   );
 
   const { data: counts } = useContentCounts(filters);
@@ -56,7 +65,12 @@ export default function Busca() {
 
   const handleTypeChange = (type: string) => {
     setActiveType(type);
-    setCurrentPage(1); // Reset to first page on type change
+    setCurrentPage(1);
+  };
+
+  const handleSortChange = (newSort: SortOption) => {
+    setSortBy(newSort);
+    setCurrentPage(1);
   };
 
   const contents = paginatedData?.data || [];
@@ -167,7 +181,7 @@ export default function Busca() {
               </div>
             ) : contents.length > 0 ? (
               <>
-                <div className="flex items-center justify-between mb-6">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
                   <p className="text-muted-foreground">
                     {totalCount} resultado{totalCount !== 1 ? "s" : ""} encontrado{totalCount !== 1 ? "s" : ""}
                     {totalPages > 1 && (
@@ -176,6 +190,20 @@ export default function Busca() {
                       </span>
                     )}
                   </p>
+                  
+                  <div className="flex items-center gap-2">
+                    <ArrowUpDown className="w-4 h-4 text-muted-foreground" />
+                    <Select value={sortBy} onValueChange={(value) => handleSortChange(value as SortOption)}>
+                      <SelectTrigger className="w-[180px] bg-card border-border">
+                        <SelectValue placeholder="Ordenar por" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="views">Mais visualizados</SelectItem>
+                        <SelectItem value="date">Mais recentes</SelectItem>
+                        <SelectItem value="title">Título (A-Z)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
                 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
