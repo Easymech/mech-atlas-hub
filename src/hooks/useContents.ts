@@ -33,20 +33,40 @@ export interface PaginatedContents {
   totalPages: number;
 }
 
+export type SortOption = "views" | "date" | "title";
+
 export const ITEMS_PER_PAGE = 12;
 
-export function useContents(filters: ContentFilters = {}, page: number = 1) {
+export function useContents(
+  filters: ContentFilters = {},
+  page: number = 1,
+  sortBy: SortOption = "views"
+) {
   return useQuery({
-    queryKey: ["contents", filters, page],
+    queryKey: ["contents", filters, page, sortBy],
     queryFn: async () => {
       const from = (page - 1) * ITEMS_PER_PAGE;
       const to = from + ITEMS_PER_PAGE - 1;
 
       let query = supabase
         .from("contents")
-        .select("*", { count: "exact" })
-        .order("views", { ascending: false })
-        .range(from, to);
+        .select("*", { count: "exact" });
+
+      // Apply sorting
+      switch (sortBy) {
+        case "date":
+          query = query.order("created_at", { ascending: false });
+          break;
+        case "title":
+          query = query.order("title", { ascending: true });
+          break;
+        case "views":
+        default:
+          query = query.order("views", { ascending: false });
+          break;
+      }
+
+      query = query.range(from, to);
 
       if (filters.query) {
         query = query.or(`title.ilike.%${filters.query}%,description.ilike.%${filters.query}%`);
