@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Search, Filter, X } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Search, Filter, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -9,12 +9,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useDebounce } from "@/hooks/useDebounce";
 
 interface SearchBarProps {
   onSearch?: (query: string, filters: SearchFilters) => void;
+  isLoading?: boolean;
 }
 
-interface SearchFilters {
+export interface SearchFilters {
   brand: string;
   model: string;
   year: string;
@@ -27,7 +29,7 @@ const machineTypes = ["Escavadeira", "Retroescavadeira", "Pá Carregadeira", "Tr
 const systems = ["Elétrico", "Hidráulico", "Motor", "Transmissão", "Pneumático", "Eletrônico"];
 const years = Array.from({ length: 30 }, (_, i) => String(2025 - i));
 
-export function SearchBar({ onSearch }: SearchBarProps) {
+export function SearchBar({ onSearch, isLoading }: SearchBarProps) {
   const [query, setQuery] = useState("");
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState<SearchFilters>({
@@ -38,8 +40,17 @@ export function SearchBar({ onSearch }: SearchBarProps) {
     system: "",
   });
 
-  const handleSearch = () => {
-    onSearch?.(query, filters);
+  // Debounce query and model input
+  const debouncedQuery = useDebounce(query, 400);
+  const debouncedModel = useDebounce(filters.model, 400);
+
+  // Trigger search when debounced values change
+  useEffect(() => {
+    onSearch?.(debouncedQuery, { ...filters, model: debouncedModel });
+  }, [debouncedQuery, debouncedModel, filters.brand, filters.year, filters.machineType, filters.system]);
+
+  const handleFilterChange = (key: keyof SearchFilters, value: string) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
   };
 
   const clearFilters = () => {
@@ -50,22 +61,26 @@ export function SearchBar({ onSearch }: SearchBarProps) {
       machineType: "",
       system: "",
     });
+    setQuery("");
   };
 
-  const hasActiveFilters = Object.values(filters).some((v) => v !== "");
+  const hasActiveFilters = Object.values(filters).some((v) => v !== "") || query !== "";
 
   return (
     <div className="w-full max-w-4xl mx-auto">
       {/* Main Search Bar */}
       <div className="relative flex items-center gap-2">
         <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          {isLoading ? (
+            <Loader2 className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-primary animate-spin" />
+          ) : (
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          )}
           <Input
             type="text"
             placeholder="Buscar por código de erro, peça, diagrama ou procedimento..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
             className="pl-12 pr-4 h-14 text-base bg-card border-border focus:border-primary rounded-lg"
           />
         </div>
@@ -76,15 +91,12 @@ export function SearchBar({ onSearch }: SearchBarProps) {
           className={`h-14 px-4 ${showFilters ? "border-primary" : ""}`}
         >
           <Filter className="h-5 w-5" />
-          <span className="hidden sm:inline">Filtros</span>
+          <span className="hidden sm:inline ml-2">Filtros</span>
           {hasActiveFilters && (
             <span className="ml-1 bg-primary text-primary-foreground text-xs px-1.5 py-0.5 rounded-full">
-              {Object.values(filters).filter((v) => v !== "").length}
+              {Object.values(filters).filter((v) => v !== "").length + (query ? 1 : 0)}
             </span>
           )}
-        </Button>
-        <Button variant="industrial" size="lg" onClick={handleSearch} className="h-14 px-8">
-          Buscar
         </Button>
       </div>
 
@@ -96,12 +108,12 @@ export function SearchBar({ onSearch }: SearchBarProps) {
             {hasActiveFilters && (
               <Button variant="ghost" size="sm" onClick={clearFilters}>
                 <X className="h-4 w-4 mr-1" />
-                Limpar filtros
+                Limpar tudo
               </Button>
             )}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <Select value={filters.brand} onValueChange={(v) => setFilters({ ...filters, brand: v })}>
+            <Select value={filters.brand} onValueChange={(v) => handleFilterChange("brand", v)}>
               <SelectTrigger className="bg-secondary/50">
                 <SelectValue placeholder="Marca" />
               </SelectTrigger>
@@ -117,11 +129,11 @@ export function SearchBar({ onSearch }: SearchBarProps) {
             <Input
               placeholder="Modelo"
               value={filters.model}
-              onChange={(e) => setFilters({ ...filters, model: e.target.value })}
+              onChange={(e) => handleFilterChange("model", e.target.value)}
               className="bg-secondary/50"
             />
 
-            <Select value={filters.year} onValueChange={(v) => setFilters({ ...filters, year: v })}>
+            <Select value={filters.year} onValueChange={(v) => handleFilterChange("year", v)}>
               <SelectTrigger className="bg-secondary/50">
                 <SelectValue placeholder="Ano" />
               </SelectTrigger>
@@ -134,7 +146,7 @@ export function SearchBar({ onSearch }: SearchBarProps) {
               </SelectContent>
             </Select>
 
-            <Select value={filters.machineType} onValueChange={(v) => setFilters({ ...filters, machineType: v })}>
+            <Select value={filters.machineType} onValueChange={(v) => handleFilterChange("machineType", v)}>
               <SelectTrigger className="bg-secondary/50">
                 <SelectValue placeholder="Tipo de Máquina" />
               </SelectTrigger>
@@ -147,7 +159,7 @@ export function SearchBar({ onSearch }: SearchBarProps) {
               </SelectContent>
             </Select>
 
-            <Select value={filters.system} onValueChange={(v) => setFilters({ ...filters, system: v })}>
+            <Select value={filters.system} onValueChange={(v) => handleFilterChange("system", v)}>
               <SelectTrigger className="bg-secondary/50">
                 <SelectValue placeholder="Sistema" />
               </SelectTrigger>
