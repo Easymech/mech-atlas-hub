@@ -1,12 +1,14 @@
 import { useState, useRef, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useDiagnosis } from "@/hooks/useDiagnosis";
+import { useRelatedDocuments } from "@/hooks/useRelatedDocuments";
 import {
   Send,
   Loader2,
@@ -19,6 +21,11 @@ import {
   Settings,
   Cog,
   AlertTriangle,
+  FileText,
+  BookOpen,
+  Package,
+  ExternalLink,
+  Eye,
 } from "lucide-react";
 
 const quickPrompts = [
@@ -49,9 +56,36 @@ const quickPrompts = [
   },
 ];
 
+const getTypeIcon = (type: string) => {
+  switch (type) {
+    case "diagram":
+      return FileText;
+    case "manual":
+      return BookOpen;
+    case "catalog":
+      return Package;
+    default:
+      return FileText;
+  }
+};
+
+const getTypeLabel = (type: string) => {
+  switch (type) {
+    case "diagram":
+      return "Diagrama";
+    case "manual":
+      return "Manual";
+    case "catalog":
+      return "Catálogo";
+    default:
+      return type;
+  }
+};
+
 export default function Diagnostico() {
   const [input, setInput] = useState("");
   const { messages, isLoading, error, sendMessage, clearMessages } = useDiagnosis();
+  const { data: relatedDocs, isLoading: isLoadingDocs } = useRelatedDocuments(messages, messages.length >= 2);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -229,6 +263,66 @@ export default function Diagnostico() {
               </div>
             </CardContent>
           </Card>
+
+          {/* Related Documents */}
+          {messages.length >= 2 && relatedDocs && relatedDocs.length > 0 && (
+            <Card className="mt-6 border-border bg-card/50">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-primary" />
+                  Documentos Relacionados
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {relatedDocs.map((doc) => {
+                    const TypeIcon = getTypeIcon(doc.type);
+                    return (
+                      <Link
+                        key={doc.id}
+                        to={`/conteudo/${doc.id}`}
+                        className="group flex items-start gap-3 p-3 rounded-lg border border-border bg-background hover:border-primary/50 hover:bg-muted/50 transition-colors"
+                      >
+                        <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                          <TypeIcon className="w-5 h-5 text-primary" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-foreground line-clamp-2 group-hover:text-primary transition-colors">
+                            {doc.title}
+                          </p>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Badge variant="secondary" className="text-xs">
+                              {getTypeLabel(doc.type)}
+                            </Badge>
+                            {doc.brand && (
+                              <span className="text-xs text-muted-foreground">{doc.brand}</span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1 mt-1 text-xs text-muted-foreground">
+                            <Eye className="w-3 h-3" />
+                            {doc.views?.toLocaleString()}
+                          </div>
+                        </div>
+                        <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary flex-shrink-0" />
+                      </Link>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Loading Related Docs */}
+          {messages.length >= 2 && isLoadingDocs && (
+            <Card className="mt-6 border-border bg-card/50">
+              <CardContent className="py-6">
+                <div className="flex items-center justify-center gap-2 text-muted-foreground">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span className="text-sm">Buscando documentos relacionados...</span>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Tips */}
           <div className="mt-6 text-center">
