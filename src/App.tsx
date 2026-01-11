@@ -10,6 +10,7 @@ import Cadastro from "./pages/Cadastro";
 import MinhaConta from "./pages/MinhaConta";
 import Busca from "./pages/Busca";
 import ConteudoDetalhes from "./pages/ConteudoDetalhes";
+import Diagnostico from "./pages/Diagnostico";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,6 +29,7 @@ const App = () => (
             <Route path="/minha-conta" element={<MinhaConta />} />
             <Route path="/busca" element={<Busca />} />
             <Route path="/conteudo/:id" element={<ConteudoDetalhes />} />
+            <Route path="/diagnostico" element={<Diagnostico />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
