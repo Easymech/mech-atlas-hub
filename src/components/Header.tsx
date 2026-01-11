@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X, Wrench, User, Heart, Bell, LogOut, Loader2 } from "lucide-react";
+import { Menu, X, Wrench, User, Heart, Bell, LogOut, Loader2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -39,6 +39,10 @@ export function Header() {
             </Link>
             <Link to="/diagnostico" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
               Diagnóstico
+            </Link>
+            <Link to="/busca" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors flex items-center gap-1">
+              <Search className="w-4 h-4" />
+              Busca
             </Link>
           </nav>
 
@@ -129,6 +133,14 @@ export function Header() {
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Diagnóstico
+              </Link>
+              <Link
+                to="/busca"
+                className="px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary rounded-md flex items-center gap-2"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <Search className="w-4 h-4" />
+                Busca
               </Link>
               <div className="flex gap-2 px-4 pt-4 mt-2 border-t border-border">
                 {user ? (
