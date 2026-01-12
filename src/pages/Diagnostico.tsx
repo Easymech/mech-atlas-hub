@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -7,8 +7,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useDiagnosis } from "@/hooks/useDiagnosis";
+import { useDiagnosis, DiagnosisMessage } from "@/hooks/useDiagnosis";
 import { useRelatedDocuments } from "@/hooks/useRelatedDocuments";
+import { jsPDF } from "jspdf";
 import {
   Send,
   Loader2,
@@ -26,6 +27,7 @@ import {
   Package,
   ExternalLink,
   Eye,
+  Download,
 } from "lucide-react";
 
 const quickPrompts = [
@@ -93,6 +95,112 @@ export default function Diagnostico() {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages]);
+
+  const exportToPDF = useCallback(() => {
+    const pdf = new jsPDF();
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const margin = 20;
+    const maxWidth = pageWidth - margin * 2;
+    let y = 20;
+    
+    // Title
+    pdf.setFontSize(18);
+    pdf.setFont("helvetica", "bold");
+    pdf.text("Diagnóstico Técnico", margin, y);
+    y += 10;
+    
+    // Date
+    pdf.setFontSize(10);
+    pdf.setFont("helvetica", "normal");
+    pdf.setTextColor(100);
+    pdf.text(`Gerado em: ${new Date().toLocaleString("pt-BR")}`, margin, y);
+    pdf.setTextColor(0);
+    y += 15;
+    
+    // Separator
+    pdf.setDrawColor(200);
+    pdf.line(margin, y, pageWidth - margin, y);
+    y += 10;
+    
+    // Messages
+    messages.forEach((msg: DiagnosisMessage) => {
+      const isUser = msg.role === "user";
+      const label = isUser ? "Usuário:" : "Assistente:";
+      
+      // Check if we need a new page
+      if (y > 260) {
+        pdf.addPage();
+        y = 20;
+      }
+      
+      // Role label
+      pdf.setFontSize(11);
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(isUser ? 41 : 22, isUser ? 98 : 163, isUser ? 255 : 74);
+      pdf.text(label, margin, y);
+      y += 6;
+      
+      // Message content
+      pdf.setFont("helvetica", "normal");
+      pdf.setTextColor(0);
+      pdf.setFontSize(10);
+      
+      const lines = pdf.splitTextToSize(msg.content, maxWidth);
+      lines.forEach((line: string) => {
+        if (y > 280) {
+          pdf.addPage();
+          y = 20;
+        }
+        pdf.text(line, margin, y);
+        y += 5;
+      });
+      
+      y += 8;
+    });
+    
+    // Related documents section
+    if (relatedDocs && relatedDocs.length > 0) {
+      if (y > 230) {
+        pdf.addPage();
+        y = 20;
+      }
+      
+      y += 5;
+      pdf.setDrawColor(200);
+      pdf.line(margin, y, pageWidth - margin, y);
+      y += 10;
+      
+      pdf.setFontSize(14);
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(0);
+      pdf.text("Documentos Relacionados", margin, y);
+      y += 10;
+      
+      pdf.setFontSize(10);
+      pdf.setFont("helvetica", "normal");
+      
+      relatedDocs.forEach((doc) => {
+        if (y > 275) {
+          pdf.addPage();
+          y = 20;
+        }
+        const typeLabel = getTypeLabel(doc.type);
+        const text = `• [${typeLabel}] ${doc.title}${doc.brand ? ` - ${doc.brand}` : ""}`;
+        const lines = pdf.splitTextToSize(text, maxWidth);
+        lines.forEach((line: string) => {
+          if (y > 280) {
+            pdf.addPage();
+            y = 20;
+          }
+          pdf.text(line, margin, y);
+          y += 5;
+        });
+        y += 3;
+      });
+    }
+    
+    pdf.save(`diagnostico-${Date.now()}.pdf`);
+  }, [messages, relatedDocs]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -247,16 +355,28 @@ export default function Diagnostico() {
                       )}
                     </Button>
                     {messages.length > 0 && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        onClick={clearMessages}
-                        className="h-10 w-10"
-                        title="Limpar conversa"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
+                      <>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          onClick={exportToPDF}
+                          className="h-10 w-10"
+                          title="Exportar PDF"
+                        >
+                          <Download className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          onClick={clearMessages}
+                          className="h-10 w-10"
+                          title="Limpar conversa"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </>
                     )}
                   </div>
                 </form>
