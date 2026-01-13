@@ -2,3 +2,6 @@ project_id = "efqbkkcvfiltzijprmgj"
 
 [functions.diagram-search]
 verify_jwt = false
+
+[functions.manual-search]
+verify_jwt = false
