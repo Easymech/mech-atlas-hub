@@ -17,16 +17,44 @@ import {
   TrendingUp,
   ChevronRight,
   Star,
+  ArrowRight,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { SearchBar } from "@/components/SearchBar";
 import { CategoryCard } from "@/components/CategoryCard";
 import { ContentCard } from "@/components/ContentCard";
 import { StatsCard } from "@/components/StatsCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import heroImage from "@/assets/hero-machinery.jpg";
+
+const mainCategories = [
+  {
+    icon: Package,
+    title: "Catálogos de Peças",
+    description: "Catálogos completos com peças, códigos e especificações técnicas",
+    path: "/catalogos",
+    count: "8.200+",
+    iconColor: "hsl(45, 100%, 50%)",
+  },
+  {
+    icon: FileText,
+    title: "Diagramas Técnicos",
+    description: "Diagramas elétricos, hidráulicos e mecânicos detalhados",
+    path: "/diagramas",
+    count: "12.500+",
+    iconColor: "hsl(185, 100%, 50%)",
+  },
+  {
+    icon: BookOpen,
+    title: "Manuais Técnicos",
+    description: "Manuais de serviço, manutenção e operação completos",
+    path: "/manuais",
+    count: "5.800+",
+    iconColor: "hsl(142, 71%, 45%)",
+  },
+];
 
 const categories = [
   {
@@ -152,8 +180,39 @@ const Index = () => {
               de diagnóstico para escavadeiras, tratores, caminhões e automóveis.
             </p>
 
-            {/* Search Bar */}
-            <SearchBar />
+            {/* Main Category Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
+              {mainCategories.map((category) => (
+                <Link
+                  key={category.title}
+                  to={category.path}
+                  className="group relative overflow-hidden rounded-xl bg-card/80 backdrop-blur-sm border border-border hover:border-primary/50 p-6 transition-all duration-300 hover:shadow-lg hover:shadow-primary/10 hover:-translate-y-1"
+                >
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <div className="relative">
+                    <div
+                      className="w-14 h-14 rounded-lg flex items-center justify-center mb-4 mx-auto"
+                      style={{ backgroundColor: `${category.iconColor}20` }}
+                    >
+                      <category.icon
+                        className="w-7 h-7"
+                        style={{ color: category.iconColor }}
+                      />
+                    </div>
+                    <h3 className="text-lg font-semibold text-foreground mb-2">
+                      {category.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground mb-3">
+                      {category.description}
+                    </p>
+                    <div className="flex items-center justify-center gap-2 text-primary font-medium text-sm">
+                      <span>{category.count} documentos</span>
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
 
             {/* Quick Stats */}
             <div className="mt-12 flex flex-wrap justify-center gap-8 lg:gap-16">
