@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { useRelatedContents } from "@/hooks/useRelatedContents";
 import { RelatedContents } from "@/components/RelatedContents";
+import { getContentImage } from "@/lib/imageHelper";
 
 const typeLabels: Record<string, { label: string; color: string }> = {
   diagram: { label: "Diagrama", color: "hsl(185, 100%, 50%)" },
@@ -217,9 +218,9 @@ export default function ConteudoDetalhes() {
               {/* Image/Preview */}
               <div className="lg:w-1/3">
                 <div className="aspect-[4/3] bg-muted rounded-lg overflow-hidden border border-border">
-                  {content.image_url ? (
+                  {getContentImage(content.image_url, content.type) ? (
                     <img
-                      src={content.image_url}
+                      src={getContentImage(content.image_url, content.type)}
                       alt={content.title}
                       className="w-full h-full object-cover"
                     />
