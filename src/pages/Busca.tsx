@@ -7,6 +7,7 @@ import { ContentCard } from "@/components/ContentCard";
 import { useContents, useContentCounts, ContentFilters, ITEMS_PER_PAGE, SortOption } from "@/hooks/useContents";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSearchHistory } from "@/hooks/useSearchHistory";
+import { getContentImage } from "@/lib/imageHelper";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import {
@@ -213,7 +214,7 @@ export default function Busca() {
                       model={content.model || "N/A"}
                       type={content.type}
                       views={content.views}
-                      imageUrl={content.image_url || undefined}
+                      imageUrl={getContentImage(content.image_url, content.type)}
                       onClick={() => navigate(`/conteudo/${content.id}`)}
                     />
                   ))}

@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Content } from "@/hooks/useContents";
 import { FileText, Eye } from "lucide-react";
+import { getContentImage } from "@/lib/imageHelper";
 
 const typeLabels: Record<string, { label: string; color: string }> = {
   diagram: { label: "Diagrama", color: "hsl(185, 100%, 50%)" },
@@ -53,9 +54,9 @@ export function RelatedContents({ contents, isLoading }: RelatedContentsProps) {
           >
             {/* Thumbnail */}
             <div className="aspect-[4/3] bg-muted relative overflow-hidden">
-              {content.image_url ? (
+              {getContentImage(content.image_url, content.type) ? (
                 <img
-                  src={content.image_url}
+                  src={getContentImage(content.image_url, content.type)}
                   alt={content.title}
                   className="w-full h-full object-cover transition-transform group-hover:scale-105"
                 />

@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import {
   Zap,
   Droplets,
@@ -28,6 +29,8 @@ import { StatsCard } from "@/components/StatsCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import heroImage from "@/assets/hero-machinery.jpg";
+import { useContents } from "@/hooks/useContents";
+import { getContentImage } from "@/lib/imageHelper";
 
 const mainCategories = [
   {
@@ -95,43 +98,6 @@ const categories = [
   },
 ];
 
-const featuredContent = [
-  {
-    title: "Diagrama Elétrico Completo - Sistema de Injeção",
-    category: "Sistema Elétrico",
-    brand: "Caterpillar",
-    model: "320D",
-    type: "diagram" as const,
-    views: 15420,
-    isFavorite: true,
-  },
-  {
-    title: "Manual de Manutenção - Bomba Hidráulica Principal",
-    category: "Sistema Hidráulico",
-    brand: "Komatsu",
-    model: "PC200-8",
-    type: "manual" as const,
-    views: 12350,
-  },
-  {
-    title: "Catálogo de Peças - Trem de Força",
-    category: "Transmissão",
-    brand: "Volvo",
-    model: "L120H",
-    type: "catalog" as const,
-    views: 8920,
-  },
-  {
-    title: "Procedimento de Diagnóstico - Códigos de Falha Motor",
-    category: "Diagnóstico",
-    brand: "John Deere",
-    model: "6130R",
-    type: "procedure" as const,
-    views: 10540,
-    isFavorite: true,
-  },
-];
-
 const quickAccess = [
   { icon: FileText, label: "Diagramas Elétricos", count: "12.500+" },
   { icon: Package, label: "Catálogos de Peças", count: "8.200+" },
@@ -142,6 +108,10 @@ const quickAccess = [
 ];
 
 const Index = () => {
+  const navigate = useNavigate();
+  const { data: featuredData } = useContents({}, 1, "views");
+  const featuredContents = featuredData?.data?.slice(0, 4) || [];
+
   return (
     <div className="min-h-screen bg-background scrollbar-industrial">
       <Header />
@@ -294,16 +264,17 @@ const Index = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {featuredContent.map((content, index) => (
+            {featuredContents.map((content) => (
               <ContentCard
-                key={index}
+                key={content.id}
                 title={content.title}
-                category={content.category}
-                brand={content.brand}
-                model={content.model}
+                category={content.machine_type || "Geral"}
+                brand={content.brand || "N/A"}
+                model={content.model || "N/A"}
                 type={content.type}
                 views={content.views}
-                isFavorite={content.isFavorite}
+                imageUrl={getContentImage(content.image_url, content.type)}
+                onClick={() => navigate(`/conteudo/${content.id}`)}
               />
             ))}
           </div>
