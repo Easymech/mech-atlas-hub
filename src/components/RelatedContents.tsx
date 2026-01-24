@@ -54,9 +54,9 @@ export function RelatedContents({ contents, isLoading }: RelatedContentsProps) {
           >
             {/* Thumbnail */}
             <div className="aspect-[4/3] bg-muted relative overflow-hidden">
-              {getContentImage(content.image_url, content.type) ? (
+              {getContentImage(content.image_url, content.type, content.brand) ? (
                 <img
-                  src={getContentImage(content.image_url, content.type)}
+                  src={getContentImage(content.image_url, content.type, content.brand)}
                   alt={content.title}
                   className="w-full h-full object-cover transition-transform group-hover:scale-105"
                 />
