@@ -218,9 +218,9 @@ export default function ConteudoDetalhes() {
               {/* Image/Preview */}
               <div className="lg:w-1/3">
                 <div className="aspect-[4/3] bg-muted rounded-lg overflow-hidden border border-border">
-                  {getContentImage(content.image_url, content.type) ? (
+                  {getContentImage(content.image_url, content.type, content.brand) ? (
                     <img
-                      src={getContentImage(content.image_url, content.type)}
+                      src={getContentImage(content.image_url, content.type, content.brand)}
                       alt={content.title}
                       className="w-full h-full object-cover"
                     />

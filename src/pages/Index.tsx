@@ -273,7 +273,7 @@ const Index = () => {
                 model={content.model || "N/A"}
                 type={content.type}
                 views={content.views}
-                imageUrl={getContentImage(content.image_url, content.type)}
+                imageUrl={getContentImage(content.image_url, content.type, content.brand)}
                 onClick={() => navigate(`/conteudo/${content.id}`)}
               />
             ))}
