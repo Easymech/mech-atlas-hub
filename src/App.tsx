@@ -14,6 +14,9 @@ import Diagnostico from "./pages/Diagnostico";
 import Catalogos from "./pages/Catalogos";
 import Diagramas from "./pages/Diagramas";
 import Manuais from "./pages/Manuais";
+import CodigosFalha from "./pages/CodigosFalha";
+import Manutencao from "./pages/Manutencao";
+import ManutencaoDetalhe from "./pages/ManutencaoDetalhe";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -36,6 +39,9 @@ const App = () => (
             <Route path="/catalogos" element={<Catalogos />} />
             <Route path="/diagramas" element={<Diagramas />} />
             <Route path="/manuais" element={<Manuais />} />
+            <Route path="/codigos-falha" element={<CodigosFalha />} />
+            <Route path="/manutencao" element={<Manutencao />} />
+            <Route path="/manutencao/:planId" element={<ManutencaoDetalhe />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

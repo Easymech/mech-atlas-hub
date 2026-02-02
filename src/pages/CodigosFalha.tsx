@@ -1,0 +1,293 @@
+import { useState } from "react";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { useFaultCodes } from "@/hooks/useFaultCodes";
+import {
+  Search,
+  AlertTriangle,
+  Zap,
+  Droplets,
+  Settings,
+  Cog,
+  Wind,
+  Cpu,
+  Loader2,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+  Wrench,
+  TestTube,
+} from "lucide-react";
+
+const systemOptions = [
+  { value: "eletrico", label: "Sistema Elétrico", icon: Zap },
+  { value: "hidraulico", label: "Sistema Hidráulico", icon: Droplets },
+  { value: "motor", label: "Motor", icon: Settings },
+  { value: "transmissao", label: "Transmissão", icon: Cog },
+  { value: "pneumatico", label: "Sistema Pneumático", icon: Wind },
+  { value: "eletronico", label: "Eletrônica Embarcada", icon: Cpu },
+];
+
+const getSeverityBadge = (severity: string) => {
+  switch (severity) {
+    case "critical":
+      return (
+        <Badge variant="destructive" className="flex items-center gap-1">
+          <XCircle className="w-3 h-3" />
+          Crítico
+        </Badge>
+      );
+    case "high":
+      return (
+        <Badge className="bg-destructive/80 hover:bg-destructive flex items-center gap-1">
+          <AlertCircle className="w-3 h-3" />
+          Alto
+        </Badge>
+      );
+    case "medium":
+      return (
+        <Badge className="bg-primary/80 hover:bg-primary flex items-center gap-1">
+          <AlertTriangle className="w-3 h-3" />
+          Médio
+        </Badge>
+      );
+    default:
+      return (
+        <Badge variant="secondary" className="flex items-center gap-1">
+          <CheckCircle className="w-3 h-3" />
+          Baixo
+        </Badge>
+      );
+  }
+};
+      return (
+        <Badge variant="secondary" className="flex items-center gap-1">
+          <CheckCircle className="w-3 h-3" />
+          Baixo
+        </Badge>
+      );
+  }
+};
+
+export default function CodigosFalha() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedSystem, setSelectedSystem] = useState<string>("");
+  const [searchBrand, setSearchBrand] = useState("");
+
+  const { data: faultCodes, isLoading } = useFaultCodes({
+    query: searchQuery || undefined,
+    system: selectedSystem || undefined,
+    brand: searchBrand || undefined,
+  });
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+  };
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <Header />
+
+      <main className="flex-1">
+        {/* Hero Section */}
+        <section className="py-12 px-4 bg-gradient-steel border-b border-border">
+          <div className="container mx-auto text-center">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-destructive/10 mb-4">
+              <AlertTriangle className="w-8 h-8 text-destructive" />
+            </div>
+            <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2">
+              Códigos de <span className="text-gradient-industrial">Falha & Scanner</span>
+            </h1>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Base de dados completa com códigos de erro, significados técnicos, 
+              causas prováveis e procedimentos de diagnóstico.
+            </p>
+          </div>
+        </section>
+
+        {/* Search Section */}
+        <section className="py-8 px-4 border-b border-border">
+          <div className="container mx-auto">
+            <form onSubmit={handleSearch} className="flex flex-col md:flex-row gap-4 max-w-4xl mx-auto">
+              <div className="flex-1 relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Buscar código de erro (ex: P0300, SPN 520, E003...)"
+                  className="pl-10 h-12"
+                />
+              </div>
+              <Select value={selectedSystem} onValueChange={setSelectedSystem}>
+                <SelectTrigger className="w-full md:w-[200px] h-12">
+                  <SelectValue placeholder="Sistema" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">Todos os sistemas</SelectItem>
+                  {systemOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      <span className="flex items-center gap-2">
+                        <option.icon className="w-4 h-4" />
+                        {option.label}
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Input
+                value={searchBrand}
+                onChange={(e) => setSearchBrand(e.target.value)}
+                placeholder="Marca"
+                className="w-full md:w-[150px] h-12"
+              />
+            </form>
+          </div>
+        </section>
+
+        {/* Results Section */}
+        <section className="py-8 px-4">
+          <div className="container mx-auto max-w-4xl">
+            {isLoading ? (
+              <div className="flex items-center justify-center py-20">
+                <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                <span className="ml-3 text-muted-foreground">Buscando códigos...</span>
+              </div>
+            ) : faultCodes && faultCodes.length > 0 ? (
+              <>
+                <p className="text-muted-foreground mb-6">
+                  {faultCodes.length} código{faultCodes.length !== 1 ? "s" : ""} encontrado{faultCodes.length !== 1 ? "s" : ""}
+                </p>
+
+                <Accordion type="single" collapsible className="space-y-4">
+                  {faultCodes.map((fault) => (
+                    <AccordionItem
+                      key={fault.id}
+                      value={fault.id}
+                      className="border border-border rounded-lg bg-card overflow-hidden"
+                    >
+                      <AccordionTrigger className="px-6 py-4 hover:no-underline hover:bg-muted/50">
+                        <div className="flex items-center gap-4 flex-1 text-left">
+                          <div className="flex-shrink-0">
+                            <Badge variant="outline" className="font-mono text-lg px-3 py-1">
+                              {fault.code}
+                            </Badge>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-foreground line-clamp-1">
+                              {fault.description}
+                            </p>
+                            <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
+                              {fault.brand && <span>{fault.brand}</span>}
+                              {fault.brand && fault.system && <span>•</span>}
+                              <span className="capitalize">{fault.system}</span>
+                            </div>
+                          </div>
+                          {getSeverityBadge(fault.severity)}
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent className="px-6 pb-6 pt-2">
+                        <div className="space-y-6">
+                          {/* Description */}
+                          <div>
+                            <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                              <AlertTriangle className="w-4 h-4 text-primary" />
+                              Descrição Técnica
+                            </h4>
+                            <p className="text-muted-foreground">{fault.description}</p>
+                            {fault.risk_level && (
+                              <p className="text-sm text-destructive mt-2">
+                                ⚠️ Risco: {fault.risk_level}
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Probable Causes */}
+                          {fault.probable_causes && fault.probable_causes.length > 0 && (
+                            <div>
+                              <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                                <Wrench className="w-4 h-4 text-primary" />
+                                Causas Prováveis
+                              </h4>
+                              <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+                                {fault.probable_causes.map((cause, index) => (
+                                  <li key={index}>{cause}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+
+                          {/* Recommended Tests */}
+                          {fault.recommended_tests && fault.recommended_tests.length > 0 && (
+                            <div>
+                              <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                                <TestTube className="w-4 h-4 text-primary" />
+                                Testes Recomendados
+                              </h4>
+                              <ol className="list-decimal list-inside space-y-1 text-muted-foreground">
+                                {fault.recommended_tests.map((test, index) => (
+                                  <li key={index}>{test}</li>
+                                ))}
+                              </ol>
+                            </div>
+                          )}
+
+                          {/* Solutions */}
+                          {fault.solutions && fault.solutions.length > 0 && (
+                            <div>
+                              <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                                <CheckCircle className="w-4 h-4 text-green-500" />
+                                Soluções Recomendadas
+                              </h4>
+                              <ol className="list-decimal list-inside space-y-1 text-muted-foreground">
+                                {fault.solutions.map((solution, index) => (
+                                  <li key={index}>{solution}</li>
+                                ))}
+                              </ol>
+                            </div>
+                          )}
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </Accordion>
+              </>
+            ) : (
+              <div className="text-center py-20">
+                <AlertTriangle className="w-16 h-16 mx-auto text-muted-foreground/30 mb-4" />
+                <h3 className="text-xl font-semibold text-foreground mb-2">
+                  {searchQuery || selectedSystem || searchBrand
+                    ? "Nenhum código encontrado"
+                    : "Busque um código de erro"}
+                </h3>
+                <p className="text-muted-foreground">
+                  {searchQuery || selectedSystem || searchBrand
+                    ? "Tente ajustar os filtros ou buscar por outro código."
+                    : "Digite o código de erro para encontrar informações técnicas detalhadas."}
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}

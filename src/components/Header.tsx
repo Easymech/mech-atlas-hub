@@ -37,8 +37,14 @@ export function Header() {
             <Link to="/manuais" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
               Manuais
             </Link>
+            <Link to="/codigos-falha" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+              Códigos de Falha
+            </Link>
+            <Link to="/manutencao" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+              Manutenção
+            </Link>
             <Link to="/diagnostico" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
-              Diagnóstico
+              Diagnóstico IA
             </Link>
             <Link to="/busca" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors flex items-center gap-1">
               <Search className="w-4 h-4" />
@@ -128,11 +134,25 @@ export function Header() {
                 Manuais
               </Link>
               <Link
+                to="/codigos-falha"
+                className="px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary rounded-md"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Códigos de Falha
+              </Link>
+              <Link
+                to="/manutencao"
+                className="px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary rounded-md"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Manutenção
+              </Link>
+              <Link
                 to="/diagnostico"
                 className="px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary rounded-md"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Diagnóstico
+                Diagnóstico IA
               </Link>
               <Link
                 to="/busca"

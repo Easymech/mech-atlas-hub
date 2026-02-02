@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      checklist_completed_items: {
+        Row: {
+          checklist_id: string
+          completed_at: string
+          id: string
+          item_id: string
+          notes: string | null
+        }
+        Insert: {
+          checklist_id: string
+          completed_at?: string
+          id?: string
+          item_id: string
+          notes?: string | null
+        }
+        Update: {
+          checklist_id?: string
+          completed_at?: string
+          id?: string
+          item_id?: string
+          notes?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checklist_completed_items_checklist_id_fkey"
+            columns: ["checklist_id"]
+            isOneToOne: false
+            referencedRelation: "user_maintenance_checklists"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checklist_completed_items_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "maintenance_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contents: {
         Row: {
           brand: string | null
@@ -65,6 +104,57 @@ export type Database = {
         }
         Relationships: []
       }
+      fault_codes: {
+        Row: {
+          brand: string | null
+          code: string
+          created_at: string
+          description: string
+          id: string
+          machine_type: string | null
+          model: string | null
+          probable_causes: string[] | null
+          recommended_tests: string[] | null
+          risk_level: string | null
+          severity: string | null
+          solutions: string[] | null
+          system: string
+          updated_at: string
+        }
+        Insert: {
+          brand?: string | null
+          code: string
+          created_at?: string
+          description: string
+          id?: string
+          machine_type?: string | null
+          model?: string | null
+          probable_causes?: string[] | null
+          recommended_tests?: string[] | null
+          risk_level?: string | null
+          severity?: string | null
+          solutions?: string[] | null
+          system: string
+          updated_at?: string
+        }
+        Update: {
+          brand?: string | null
+          code?: string
+          created_at?: string
+          description?: string
+          id?: string
+          machine_type?: string | null
+          model?: string | null
+          probable_causes?: string[] | null
+          recommended_tests?: string[] | null
+          risk_level?: string | null
+          severity?: string | null
+          solutions?: string[] | null
+          system?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       favorites: {
         Row: {
           content_description: string | null
@@ -95,6 +185,98 @@ export type Database = {
           created_at?: string
           id?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      maintenance_items: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          id: string
+          item_name: string
+          notes: string | null
+          order_index: number | null
+          part_number: string | null
+          plan_id: string
+          quantity: string | null
+          specifications: string | null
+          torque_value: string | null
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          item_name: string
+          notes?: string | null
+          order_index?: number | null
+          part_number?: string | null
+          plan_id: string
+          quantity?: string | null
+          specifications?: string | null
+          torque_value?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          item_name?: string
+          notes?: string | null
+          order_index?: number | null
+          part_number?: string | null
+          plan_id?: string
+          quantity?: string | null
+          specifications?: string | null
+          torque_value?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "maintenance_items_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "maintenance_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      maintenance_plans: {
+        Row: {
+          brand: string
+          created_at: string
+          id: string
+          interval_hours: number | null
+          interval_km: number | null
+          interval_months: number | null
+          machine_type: string | null
+          model: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          brand: string
+          created_at?: string
+          id?: string
+          interval_hours?: number | null
+          interval_km?: number | null
+          interval_months?: number | null
+          machine_type?: string | null
+          model: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          brand?: string
+          created_at?: string
+          id?: string
+          interval_hours?: number | null
+          interval_km?: number | null
+          interval_months?: number | null
+          machine_type?: string | null
+          model?: string
+          name?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -148,6 +330,50 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      user_maintenance_checklists: {
+        Row: {
+          created_at: string
+          current_hours: number | null
+          current_km: number | null
+          id: string
+          machine_identifier: string | null
+          notes: string | null
+          plan_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_hours?: number | null
+          current_km?: number | null
+          id?: string
+          machine_identifier?: string | null
+          notes?: string | null
+          plan_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_hours?: number | null
+          current_km?: number | null
+          id?: string
+          machine_identifier?: string | null
+          notes?: string | null
+          plan_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_maintenance_checklists_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "maintenance_plans"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
