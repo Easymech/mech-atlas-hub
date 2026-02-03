@@ -252,7 +252,7 @@ export default function ManutencaoDetalhe() {
                 </div>
                 <Progress value={progress} className="h-2" />
                 {progress === 100 && (
-                  <p className="text-sm text-green-500 mt-2 flex items-center gap-1">
+                  <p className="text-sm text-primary mt-2 flex items-center gap-1">
                     <CheckCircle className="w-4 h-4" />
                     Manutenção concluída!
                   </p>
@@ -284,7 +284,7 @@ export default function ManutencaoDetalhe() {
                               key={item.id}
                               className={`flex items-start gap-4 p-4 rounded-lg border transition-colors ${
                                 isCompleted
-                                  ? "bg-green-500/10 border-green-500/30"
+                                  ? "bg-primary/10 border-primary/30"
                                   : "bg-muted/30 border-border hover:border-primary/30"
                               }`}
                             >
