@@ -77,14 +77,6 @@ const getSeverityBadge = (severity: string) => {
       );
   }
 };
-      return (
-        <Badge variant="secondary" className="flex items-center gap-1">
-          <CheckCircle className="w-3 h-3" />
-          Baixo
-        </Badge>
-      );
-  }
-};
 
 export default function CodigosFalha() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -252,7 +244,7 @@ export default function CodigosFalha() {
                           {fault.solutions && fault.solutions.length > 0 && (
                             <div>
                               <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
-                                <CheckCircle className="w-4 h-4 text-green-500" />
+                                <CheckCircle className="w-4 h-4 text-primary" />
                                 Soluções Recomendadas
                               </h4>
                               <ol className="list-decimal list-inside space-y-1 text-muted-foreground">
