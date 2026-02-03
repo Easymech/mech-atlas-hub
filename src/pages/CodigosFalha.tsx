@@ -127,12 +127,12 @@ export default function CodigosFalha() {
                   className="pl-10 h-12"
                 />
               </div>
-              <Select value={selectedSystem} onValueChange={setSelectedSystem}>
+              <Select value={selectedSystem} onValueChange={(v) => setSelectedSystem(v === "all" ? "" : v)}>
                 <SelectTrigger className="w-full md:w-[200px] h-12">
                   <SelectValue placeholder="Sistema" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Todos os sistemas</SelectItem>
+                  <SelectItem value="all">Todos os sistemas</SelectItem>
                   {systemOptions.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
                       <span className="flex items-center gap-2">
