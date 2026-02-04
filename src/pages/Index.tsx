@@ -2,10 +2,8 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { HeroSection } from "@/components/home/HeroSection";
 import { QuickAccessSection } from "@/components/home/QuickAccessSection";
-import { CategoriesSection } from "@/components/home/CategoriesSection";
-import { FeaturedContentSection } from "@/components/home/FeaturedContentSection";
+import { StatsSection } from "@/components/home/StatsSection";
 import { CTASection } from "@/components/home/CTASection";
-import { BrandsSection } from "@/components/home/BrandsSection";
 
 const Index = () => {
   return (
@@ -13,10 +11,8 @@ const Index = () => {
       <Header />
       <HeroSection />
       <QuickAccessSection />
-      <CategoriesSection />
-      <FeaturedContentSection />
+      <StatsSection />
       <CTASection />
-      <BrandsSection />
       <Footer />
     </div>
   );
