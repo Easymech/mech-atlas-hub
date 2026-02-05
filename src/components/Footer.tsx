@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Wrench, Mail, Phone, MapPin, Facebook, Instagram, Youtube, Linkedin } from "lucide-react";
+import { Cpu, Mail, Phone, MapPin, Facebook, Instagram, Youtube, Linkedin } from "lucide-react";
 
 export function Footer() {
   return (
@@ -10,7 +10,7 @@ export function Footer() {
           <div className="space-y-4">
             <Link to="/" className="flex items-center gap-2">
               <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-                <Wrench className="w-6 h-6 text-primary-foreground" />
+                <Cpu className="w-6 h-6 text-primary-foreground" />
               </div>
               <div>
                 <span className="font-bold text-xl text-foreground">MecTech</span>
@@ -18,7 +18,7 @@ export function Footer() {
               </div>
             </Link>
             <p className="text-sm text-muted-foreground">
-              A maior referência digital em mecânica automotiva e máquinas pesadas. Facilitando o dia a dia do mecânico profissional.
+              Diagnóstico Inteligente. Manutenção Precisa. Reparos Profissionais.
             </p>
             <div className="flex gap-3">
               <a href="#" className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors">
@@ -36,71 +36,46 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Links */}
+          {/* Recursos */}
           <div>
             <h4 className="font-semibold text-foreground mb-4">Recursos</h4>
             <ul className="space-y-2">
               <li>
-                <Link to="/diagramas" className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                  Diagramas Elétricos
-                </Link>
-              </li>
-              <li>
-                <Link to="/catalogos" className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                  Catálogos de Peças
-                </Link>
-              </li>
-              <li>
-                <Link to="/manuais" className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                  Manuais Técnicos
+                <Link to="/codigos-falha" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                  Códigos de Falha
                 </Link>
               </li>
               <li>
                 <Link to="/diagnostico" className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                  Diagnóstico de Falhas
+                  Diagnóstico por IA
                 </Link>
               </li>
               <li>
-                <Link to="/dados-tecnicos" className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                  Dados Técnicos
+                <Link to="/manutencao" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                  Planos de Manutenção
+                </Link>
+              </li>
+              <li>
+                <Link to="/historico" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                  Histórico e Relatórios
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Support */}
+          {/* Segmentos */}
           <div>
-            <h4 className="font-semibold text-foreground mb-4">Suporte</h4>
+            <h4 className="font-semibold text-foreground mb-4">Segmentos</h4>
             <ul className="space-y-2">
-              <li>
-                <Link to="/ajuda" className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                  Central de Ajuda
-                </Link>
-              </li>
-              <li>
-                <Link to="/contato" className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                  Fale Conosco
-                </Link>
-              </li>
-              <li>
-                <Link to="/faq" className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                  Perguntas Frequentes
-                </Link>
-              </li>
-              <li>
-                <Link to="/termos" className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                  Termos de Uso
-                </Link>
-              </li>
-              <li>
-                <Link to="/privacidade" className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                  Política de Privacidade
-                </Link>
-              </li>
+              <li className="text-sm text-muted-foreground">Máquinas Agrícolas</li>
+              <li className="text-sm text-muted-foreground">Máquinas Pesadas</li>
+              <li className="text-sm text-muted-foreground">Caminhões</li>
+              <li className="text-sm text-muted-foreground">Veículos Leves</li>
+              <li className="text-sm text-muted-foreground">Motores Diesel</li>
             </ul>
           </div>
 
-          {/* Contact */}
+          {/* Contato */}
           <div>
             <h4 className="font-semibold text-foreground mb-4">Contato</h4>
             <ul className="space-y-3">
