@@ -1,10 +1,9 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -18,7 +17,15 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useFaultCodes } from "@/hooks/useFaultCodes";
+import { useVoiceSearch } from "@/hooks/useVoiceSearch";
+import { toast } from "sonner";
 import {
   Search,
   AlertTriangle,
@@ -34,6 +41,8 @@ import {
   AlertCircle,
   Wrench,
   TestTube,
+  Mic,
+  MicOff,
 } from "lucide-react";
 
 const systemOptions = [
@@ -89,6 +98,20 @@ export default function CodigosFalha() {
     brand: searchBrand || undefined,
   });
 
+  const handleVoiceResult = useCallback((transcript: string) => {
+    setSearchQuery(transcript);
+    toast.success(`Busca por voz: "${transcript}"`);
+  }, []);
+
+  const handleVoiceError = useCallback((error: string) => {
+    toast.error(error);
+  }, []);
+
+  const { isListening, isSupported, transcript, toggleListening } = useVoiceSearch({
+    onResult: handleVoiceResult,
+    onError: handleVoiceError,
+  });
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
   };
@@ -121,11 +144,37 @@ export default function CodigosFalha() {
               <div className="flex-1 relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 <Input
-                  value={searchQuery}
+                  value={isListening ? transcript || searchQuery : searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Buscar código de erro (ex: P0300, SPN 520, E003...)"
-                  className="pl-10 h-12"
+                  placeholder={isListening ? "Ouvindo..." : "Buscar código de erro (ex: P0300, SPN 520, E003...)"}
+                  className={`pl-10 pr-12 h-12 ${isListening ? "ring-2 ring-destructive/50 animate-pulse" : ""}`}
                 />
+                {isSupported && (
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          type="button"
+                          variant={isListening ? "destructive" : "ghost"}
+                          size="icon"
+                          onClick={toggleListening}
+                          className={`absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10 ${
+                            isListening ? "animate-pulse" : ""
+                          }`}
+                        >
+                          {isListening ? (
+                            <MicOff className="w-5 h-5" />
+                          ) : (
+                            <Mic className="w-5 h-5" />
+                          )}
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        {isListening ? "Parar de ouvir" : "Buscar por voz"}
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                )}
               </div>
               <Select value={selectedSystem} onValueChange={(v) => setSelectedSystem(v === "all" ? "" : v)}>
                 <SelectTrigger className="w-full md:w-[200px] h-12">
