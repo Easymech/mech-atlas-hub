@@ -6,8 +6,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useDiagnosis, DiagnosisMessage } from "@/hooks/useDiagnosis";
+import { useVoiceSearch } from "@/hooks/useVoiceSearch";
 import { jsPDF } from "jspdf";
+import { toast } from "sonner";
 import {
   Send,
   Loader2,
@@ -22,7 +30,7 @@ import {
   AlertTriangle,
   Download,
   Mic,
-  Camera,
+  MicOff,
   Sparkles,
 } from "lucide-react";
 
@@ -58,6 +66,20 @@ export default function Diagnostico() {
   const [input, setInput] = useState("");
   const { messages, isLoading, error, sendMessage, clearMessages } = useDiagnosis();
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const handleVoiceResult = useCallback((transcript: string) => {
+    setInput(transcript);
+    toast.success(`Voz reconhecida: "${transcript}"`);
+  }, []);
+
+  const handleVoiceError = useCallback((error: string) => {
+    toast.error(error);
+  }, []);
+
+  const { isListening, isSupported, transcript, toggleListening } = useVoiceSearch({
+    onResult: handleVoiceResult,
+    onError: handleVoiceError,
+  });
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -251,19 +273,50 @@ export default function Diagnostico() {
               {/* Input */}
               <div className="border-t border-border p-4">
                 <form onSubmit={handleSubmit} className="flex gap-2">
-                  <Textarea
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    placeholder="Descreva o problema, sintoma ou código de erro..."
-                    className="min-h-[60px] max-h-[120px] resize-none"
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey) {
-                        e.preventDefault();
-                        handleSubmit(e);
-                      }
-                    }}
-                    disabled={isLoading}
-                  />
+                  <div className="flex-1 relative">
+                    <Textarea
+                      value={isListening ? transcript || input : input}
+                      onChange={(e) => setInput(e.target.value)}
+                      placeholder={isListening ? "Ouvindo... fale o problema" : "Descreva o problema, sintoma ou código de erro..."}
+                      className={`min-h-[60px] max-h-[120px] resize-none pr-12 ${
+                        isListening ? "ring-2 ring-destructive/50" : ""
+                      }`}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && !e.shiftKey) {
+                          e.preventDefault();
+                          handleSubmit(e);
+                        }
+                      }}
+                      disabled={isLoading}
+                    />
+                    {isSupported && (
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              type="button"
+                              variant={isListening ? "destructive" : "ghost"}
+                              size="icon"
+                              onClick={toggleListening}
+                              className={`absolute right-2 bottom-2 h-9 w-9 ${
+                                isListening ? "animate-pulse" : ""
+                              }`}
+                              disabled={isLoading}
+                            >
+                              {isListening ? (
+                                <MicOff className="w-4 h-4" />
+                              ) : (
+                                <Mic className="w-4 h-4" />
+                              )}
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            {isListening ? "Parar de ouvir" : "Falar problema"}
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    )}
+                  </div>
                   <div className="flex flex-col gap-2">
                     <Button
                       type="submit"
