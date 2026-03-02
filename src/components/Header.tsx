@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Cpu, User, History, Bell, Loader2, AlertTriangle, Wrench, ClipboardList } from "lucide-react";
+import { Menu, X, Cpu, User, History, Bell, Loader2, AlertTriangle, Wrench, ClipboardList, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
+import { useSubscription } from "@/hooks/useSubscription";
 
 const navItems = [
   { path: "/", label: "Dashboard", icon: Cpu },
@@ -15,6 +16,7 @@ const navItems = [
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, isLoading } = useAuth();
+  const { isFree } = useSubscription();
   const location = useLocation();
 
   const isActive = (path: string) => {
@@ -61,6 +63,14 @@ export function Header() {
               <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
             ) : user ? (
               <>
+                {user && isFree && (
+                  <Link to="/planos">
+                    <Button size="sm" className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-bold">
+                      <Crown className="w-4 h-4 mr-1" />
+                      Upgrade
+                    </Button>
+                  </Link>
+                )}
                 <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
                   <Bell className="w-5 h-5" />
                 </Button>
