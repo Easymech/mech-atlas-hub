@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/tooltip";
 import { useDiagnosis, DiagnosisMessage } from "@/hooks/useDiagnosis";
 import { useVoiceSearch } from "@/hooks/useVoiceSearch";
+import { useSubscription } from "@/hooks/useSubscription";
+import { PaywallOverlay } from "@/components/PaywallOverlay";
 import { jsPDF } from "jspdf";
 import { toast } from "sonner";
 import {
@@ -65,6 +67,7 @@ const quickPrompts = [
 export default function Diagnostico() {
   const [input, setInput] = useState("");
   const { messages, isLoading, error, sendMessage, clearMessages } = useDiagnosis();
+  const { hasAccess } = useSubscription();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const handleVoiceResult = useCallback((transcript: string) => {
@@ -162,6 +165,7 @@ export default function Diagnostico() {
       <Header />
 
       <main className="flex-1 container mx-auto px-4 py-8">
+        <PaywallOverlay requiredPlan="pro" hasAccess={hasAccess("pro")} featureName="Diagnóstico IA">
         <div className="max-w-4xl mx-auto">
           {/* Header */}
           <div className="text-center mb-8">
@@ -368,6 +372,7 @@ export default function Diagnostico() {
             </p>
           </div>
         </div>
+        </PaywallOverlay>
       </main>
 
       <Footer />

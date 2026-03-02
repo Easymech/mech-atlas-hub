@@ -25,6 +25,8 @@ import {
 } from "@/components/ui/tooltip";
 import { useFaultCodes } from "@/hooks/useFaultCodes";
 import { useVoiceSearch } from "@/hooks/useVoiceSearch";
+import { useSubscription } from "@/hooks/useSubscription";
+import { PaywallOverlay } from "@/components/PaywallOverlay";
 import { toast } from "sonner";
 import {
   Search,
@@ -97,6 +99,8 @@ export default function CodigosFalha() {
     system: selectedSystem || undefined,
     brand: searchBrand || undefined,
   });
+
+  const { hasAccess } = useSubscription();
 
   const handleVoiceResult = useCallback((transcript: string) => {
     setSearchQuery(transcript);
@@ -259,6 +263,7 @@ export default function CodigosFalha() {
                             )}
                           </div>
 
+                          <PaywallOverlay requiredPlan="elite" hasAccess={hasAccess("elite")} featureName="Detalhes Técnicos">
                           {/* Probable Causes */}
                           {fault.probable_causes && fault.probable_causes.length > 0 && (
                             <div>
@@ -303,6 +308,7 @@ export default function CodigosFalha() {
                               </ol>
                             </div>
                           )}
+                          </PaywallOverlay>
                         </div>
                       </AccordionContent>
                     </AccordionItem>
