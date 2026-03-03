@@ -46,8 +46,8 @@ const features: PlanFeature[] = [
 // TODO: Replace these with your actual payment links
 const PAYMENT_LINKS: Record<PlanType, string> = {
   free: "",
-  pro: "https://link.mercadopago.com.br/mectechpro",
-  elite: "https://link.mercadopago.com.br/mectechpro",
+  pro: "https://mpago.la/1M6KG8m",
+  elite: "https://mpago.la/1oZLmB3",
 };
 
 const plans = [
