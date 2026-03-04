@@ -10,8 +10,6 @@ import Cadastro from "./pages/Cadastro";
 import MinhaConta from "./pages/MinhaConta";
 import Diagnostico from "./pages/Diagnostico";
 import CodigosFalha from "./pages/CodigosFalha";
-import Manutencao from "./pages/Manutencao";
-import ManutencaoDetalhe from "./pages/ManutencaoDetalhe";
 import Historico from "./pages/Historico";
 import Planos from "./pages/Planos";
 import BibliotecaTecnica from "./pages/BibliotecaTecnica";
@@ -33,8 +31,6 @@ const App = () => (
             <Route path="/minha-conta" element={<MinhaConta />} />
             <Route path="/diagnostico" element={<Diagnostico />} />
             <Route path="/codigos-falha" element={<CodigosFalha />} />
-            <Route path="/manutencao" element={<Manutencao />} />
-            <Route path="/manutencao/:planId" element={<ManutencaoDetalhe />} />
             <Route path="/historico" element={<Historico />} />
             <Route path="/planos" element={<Planos />} />
             <Route path="/biblioteca-tecnica" element={<BibliotecaTecnica />} />

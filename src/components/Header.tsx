@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Cpu, User, History, Bell, Loader2, AlertTriangle, Wrench, ClipboardList, Crown, BookOpen } from "lucide-react";
+import { Menu, X, Cpu, User, History, Bell, Loader2, AlertTriangle, Wrench, Crown, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -9,7 +9,7 @@ const navItems = [
   { path: "/", label: "Dashboard", icon: Cpu },
   { path: "/codigos-falha", label: "Códigos de Falha", icon: AlertTriangle },
   { path: "/diagnostico", label: "Diagnóstico IA", icon: Wrench },
-  { path: "/manutencao", label: "Manutenção", icon: ClipboardList },
+  
   { path: "/biblioteca-tecnica", label: "Biblioteca", icon: BookOpen },
   { path: "/historico", label: "Histórico", icon: History },
 ];
