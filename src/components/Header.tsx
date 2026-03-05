@@ -10,7 +10,6 @@ const navItems = [
   { path: "/codigos-falha", label: "Códigos de Falha", icon: AlertTriangle },
   { path: "/diagnostico", label: "Diagnóstico IA", icon: Wrench },
   { path: "/historico", label: "Histórico", icon: History },
-  { path: "/historico", label: "Histórico", icon: History },
 ];
 
 export function Header() {
