@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Input } from "@/components/ui/input";
@@ -24,9 +24,12 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useFaultCodes } from "@/hooks/useFaultCodes";
+import { useSmartSearch } from "@/hooks/useSmartSearch";
 import { useVoiceSearch } from "@/hooks/useVoiceSearch";
 import { useSubscription } from "@/hooks/useSubscription";
 import { PaywallOverlay } from "@/components/PaywallOverlay";
+import { SearchSuggestions } from "@/components/fault-codes/SearchSuggestions";
+import { RelatedCodes } from "@/components/fault-codes/RelatedCodes";
 import { toast } from "sonner";
 import {
   Search,
