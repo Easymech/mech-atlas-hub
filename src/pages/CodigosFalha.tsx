@@ -105,6 +105,8 @@ export default function CodigosFalha() {
     brand: searchBrand || undefined,
   });
 
+  const { data: suggestions, isLoading: suggestionsLoading } = useSmartSearch(searchQuery);
+
   const { hasAccess } = useSubscription();
 
   const handleVoiceResult = useCallback((transcript: string) => {
@@ -123,6 +125,19 @@ export default function CodigosFalha() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    setShowSuggestions(false);
+  };
+
+  const handleSuggestionSelect = (code: string) => {
+    setSearchQuery(code);
+    setShowSuggestions(false);
+  };
+
+  const handleNavigateToCode = (code: string) => {
+    setSearchQuery(code);
+    setShowSuggestions(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   };
 
   return (
