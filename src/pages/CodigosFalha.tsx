@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Input } from "@/components/ui/input";
@@ -24,9 +24,12 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useFaultCodes } from "@/hooks/useFaultCodes";
+import { useSmartSearch } from "@/hooks/useSmartSearch";
 import { useVoiceSearch } from "@/hooks/useVoiceSearch";
 import { useSubscription } from "@/hooks/useSubscription";
 import { PaywallOverlay } from "@/components/PaywallOverlay";
+import { SearchSuggestions } from "@/components/fault-codes/SearchSuggestions";
+import { RelatedCodes } from "@/components/fault-codes/RelatedCodes";
 import { toast } from "sonner";
 import {
   Search,
@@ -93,12 +96,16 @@ export default function CodigosFalha() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSystem, setSelectedSystem] = useState<string>("");
   const [searchBrand, setSearchBrand] = useState("");
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
 
   const { data: faultCodes, isLoading } = useFaultCodes({
     query: searchQuery || undefined,
     system: selectedSystem || undefined,
     brand: searchBrand || undefined,
   });
+
+  const { data: suggestions, isLoading: suggestionsLoading } = useSmartSearch(searchQuery);
 
   const { hasAccess } = useSubscription();
 
@@ -118,6 +125,18 @@ export default function CodigosFalha() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    setShowSuggestions(false);
+  };
+
+  const handleSuggestionSelect = (code: string) => {
+    setSearchQuery(code);
+    setShowSuggestions(false);
+  };
+
+  const handleNavigateToCode = (code: string) => {
+    setSearchQuery(code);
+    setShowSuggestions(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
@@ -145,11 +164,16 @@ export default function CodigosFalha() {
         <section className="py-8 px-4 border-b border-border">
           <div className="container mx-auto">
             <form onSubmit={handleSearch} className="flex flex-col md:flex-row gap-4 max-w-4xl mx-auto">
-              <div className="flex-1 relative">
+              <div className="flex-1 relative" ref={searchRef}>
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 <Input
                   value={isListening ? transcript || searchQuery : searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setShowSuggestions(true);
+                  }}
+                  onFocus={() => setShowSuggestions(true)}
+                  onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
                   placeholder={isListening ? "Ouvindo..." : "Buscar código de erro (ex: P0300, SPN 520, E003...)"}
                   className={`pl-10 pr-12 h-12 ${isListening ? "ring-2 ring-destructive/50 animate-pulse" : ""}`}
                 />
@@ -179,6 +203,12 @@ export default function CodigosFalha() {
                     </Tooltip>
                   </TooltipProvider>
                 )}
+                <SearchSuggestions
+                  suggestions={suggestions || []}
+                  isLoading={suggestionsLoading}
+                  onSelect={handleSuggestionSelect}
+                  visible={showSuggestions && searchQuery.length >= 2}
+                />
               </div>
               <Select value={selectedSystem} onValueChange={(v) => setSelectedSystem(v === "all" ? "" : v)}>
                 <SelectTrigger className="w-full md:w-[200px] h-12">
@@ -309,6 +339,14 @@ export default function CodigosFalha() {
                             </div>
                           )}
                           </PaywallOverlay>
+
+                          <RelatedCodes
+                            code={fault.code}
+                            system={fault.system}
+                            brand={fault.brand}
+                            currentId={fault.id}
+                            onNavigate={handleNavigateToCode}
+                          />
                         </div>
                       </AccordionContent>
                     </AccordionItem>
