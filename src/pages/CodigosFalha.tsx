@@ -138,7 +138,6 @@ export default function CodigosFalha() {
     setShowSuggestions(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
