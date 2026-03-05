@@ -96,6 +96,8 @@ export default function CodigosFalha() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSystem, setSelectedSystem] = useState<string>("");
   const [searchBrand, setSearchBrand] = useState("");
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
 
   const { data: faultCodes, isLoading } = useFaultCodes({
     query: searchQuery || undefined,
