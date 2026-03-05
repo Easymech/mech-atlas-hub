@@ -339,6 +339,14 @@ export default function CodigosFalha() {
                             </div>
                           )}
                           </PaywallOverlay>
+
+                          <RelatedCodes
+                            code={fault.code}
+                            system={fault.system}
+                            brand={fault.brand}
+                            currentId={fault.id}
+                            onNavigate={handleNavigateToCode}
+                          />
                         </div>
                       </AccordionContent>
                     </AccordionItem>
