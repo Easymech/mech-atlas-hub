@@ -165,11 +165,16 @@ export default function CodigosFalha() {
         <section className="py-8 px-4 border-b border-border">
           <div className="container mx-auto">
             <form onSubmit={handleSearch} className="flex flex-col md:flex-row gap-4 max-w-4xl mx-auto">
-              <div className="flex-1 relative">
+              <div className="flex-1 relative" ref={searchRef}>
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 <Input
                   value={isListening ? transcript || searchQuery : searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setShowSuggestions(true);
+                  }}
+                  onFocus={() => setShowSuggestions(true)}
+                  onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
                   placeholder={isListening ? "Ouvindo..." : "Buscar código de erro (ex: P0300, SPN 520, E003...)"}
                   className={`pl-10 pr-12 h-12 ${isListening ? "ring-2 ring-destructive/50 animate-pulse" : ""}`}
                 />
@@ -199,6 +204,12 @@ export default function CodigosFalha() {
                     </Tooltip>
                   </TooltipProvider>
                 )}
+                <SearchSuggestions
+                  suggestions={suggestions || []}
+                  isLoading={suggestionsLoading}
+                  onSelect={handleSuggestionSelect}
+                  visible={showSuggestions && searchQuery.length >= 2}
+                />
               </div>
               <Select value={selectedSystem} onValueChange={(v) => setSelectedSystem(v === "all" ? "" : v)}>
                 <SelectTrigger className="w-full md:w-[200px] h-12">
