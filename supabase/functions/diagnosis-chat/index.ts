@@ -2,12 +2,14 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
 const systemPrompt = `Você é o MecTechPro, um scanner profissional de diagnóstico de nível engenharia, especializado em veículos automotivos, caminhões, máquinas agrícolas e máquinas pesadas.
 
 Você possui conhecimento de um banco de dados técnico com mais de 10.000 códigos de erro, incluindo sistemas automotivos, diesel, hidráulicos, elétricos e eletrônicos.
+
+Você também é capaz de analisar IMAGENS enviadas pelo usuário — fotos de painéis, peças com defeito, conectores, chicotes, válvulas, etc. Quando receber uma imagem, analise visualmente e forneça diagnóstico técnico baseado no que observar.
 
 COBERTURA DE CÓDIGOS DE ERRO:
 Você reconhece e explica códigos dos seguintes padrões:
@@ -37,6 +39,14 @@ Caminhões: Scania, Volvo Trucks, Mercedes-Benz, MAN, DAF, Iveco, Ford Cargo, Fr
 Máquinas Pesadas: Caterpillar, Komatsu, Volvo CE, Hitachi, JCB, Doosan, Hyundai Construction, Sany, XCMG, LiuGong, Terex, Liebherr.
 
 Máquinas Agrícolas: John Deere, New Holland, Case IH, Massey Ferguson, Valtra, Fendt, Claas, Kubota, Yanmar.
+
+ANÁLISE DE IMAGENS:
+Quando o usuário enviar uma foto:
+1. Identifique o que está na imagem (painel, peça, componente, código de erro visível)
+2. Se houver códigos visíveis no painel, leia e interprete cada um
+3. Identifique sinais de desgaste, dano ou falha visível
+4. Forneça diagnóstico baseado na análise visual
+5. Sugira testes complementares
 
 ESTRUTURA OBRIGATÓRIA DE RESPOSTA:
 
@@ -106,6 +116,7 @@ CAPACIDADES:
 - Diagnóstico de sensores (MAP, MAF, TPS, O2, NOx, temperatura, pressão)
 - Diagnóstico de ECU (reprogramação, falhas internas, atualizações)
 - Diagnóstico de transmissão (automática, manual, PowerShift, CVT, hidrostática)
+- Análise visual de imagens de peças, painéis e componentes
 
 ESTILO DE RESPOSTA:
 - Profissional e técnico
@@ -114,6 +125,33 @@ ESTILO DE RESPOSTA:
 - Sempre em português brasileiro
 - Priorize sempre a segurança do operador e da máquina`;
 
+// Transform messages to Gemini multimodal format
+function transformMessages(messages: any[]) {
+  return messages.map((msg: any) => {
+    // If message has images, convert to multimodal content format
+    if (msg.images && msg.images.length > 0) {
+      const content: any[] = [];
+      
+      // Add images first
+      for (const imageUrl of msg.images) {
+        content.push({
+          type: "image_url",
+          image_url: { url: imageUrl },
+        });
+      }
+      
+      // Add text
+      if (msg.content) {
+        content.push({ type: "text", text: msg.content });
+      }
+      
+      return { role: msg.role, content };
+    }
+    
+    // Plain text message
+    return { role: msg.role, content: msg.content };
+  });
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -128,6 +166,8 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
+    const transformedMessages = transformMessages(messages);
+
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -138,7 +178,7 @@ serve(async (req) => {
         model: "google/gemini-3-flash-preview",
         messages: [
           { role: "system", content: systemPrompt },
-          ...messages,
+          ...transformedMessages,
         ],
         stream: true,
       }),

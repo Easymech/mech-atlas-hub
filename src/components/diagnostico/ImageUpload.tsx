@@ -1,0 +1,162 @@
+import { useState, useRef, useCallback } from "react";
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { supabase } from "@/integrations/supabase/client";
+import { Camera, X, ImagePlus, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+
+interface ImageUploadProps {
+  images: string[];
+  onImagesChange: (images: string[]) => void;
+  disabled?: boolean;
+}
+
+export function ImageUpload({ images, onImagesChange, disabled }: ImageUploadProps) {
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+
+  const uploadFile = useCallback(async (file: File) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      toast.error("Faça login para enviar imagens");
+      return null;
+    }
+
+    const ext = file.name.split(".").pop() || "jpg";
+    const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+
+    const { error } = await supabase.storage
+      .from("diagnostic-images")
+      .upload(path, file, { contentType: file.type });
+
+    if (error) {
+      console.error("Upload error:", error);
+      toast.error("Erro ao enviar imagem");
+      return null;
+    }
+
+    const { data: urlData } = supabase.storage
+      .from("diagnostic-images")
+      .getPublicUrl(path);
+
+    return urlData.publicUrl;
+  }, []);
+
+  const handleFiles = useCallback(async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    
+    const validFiles = Array.from(files).filter(f => {
+      if (!f.type.startsWith("image/")) {
+        toast.error(`"${f.name}" não é uma imagem válida`);
+        return false;
+      }
+      if (f.size > 10 * 1024 * 1024) {
+        toast.error(`"${f.name}" excede 10MB`);
+        return false;
+      }
+      return true;
+    });
+
+    if (validFiles.length === 0) return;
+    if (images.length + validFiles.length > 4) {
+      toast.error("Máximo de 4 imagens por mensagem");
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const urls = await Promise.all(validFiles.map(uploadFile));
+      const validUrls = urls.filter(Boolean) as string[];
+      if (validUrls.length > 0) {
+        onImagesChange([...images, ...validUrls]);
+      }
+    } finally {
+      setIsUploading(false);
+    }
+  }, [images, onImagesChange, uploadFile]);
+
+  const removeImage = useCallback((index: number) => {
+    onImagesChange(images.filter((_, i) => i !== index));
+  }, [images, onImagesChange]);
+
+  return (
+    <div className="flex flex-col gap-2">
+      {/* Image previews */}
+      {images.length > 0 && (
+        <div className="flex gap-2 flex-wrap">
+          {images.map((url, i) => (
+            <div key={i} className="relative w-16 h-16 rounded-md overflow-hidden border border-border group">
+              <img src={url} alt={`Imagem ${i + 1}`} className="w-full h-full object-cover" />
+              <button
+                type="button"
+                onClick={() => removeImage(i)}
+                className="absolute top-0 right-0 bg-destructive text-destructive-foreground rounded-bl-md p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Upload buttons */}
+      <div className="flex gap-1">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          onChange={(e) => handleFiles(e.target.files)}
+        />
+        <input
+          ref={cameraInputRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="hidden"
+          onChange={(e) => handleFiles(e.target.files)}
+        />
+
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                disabled={disabled || isUploading || images.length >= 4}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {isUploading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <ImagePlus className="w-4 h-4" />
+                )}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Anexar imagem</TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                disabled={disabled || isUploading || images.length >= 4}
+                onClick={() => cameraInputRef.current?.click()}
+              >
+                <Camera className="w-4 h-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Tirar foto</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
+    </div>
+  );
+}
