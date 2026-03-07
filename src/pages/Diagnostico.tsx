@@ -16,8 +16,10 @@ import { useDiagnosis, DiagnosisMessage } from "@/hooks/useDiagnosis";
 import { useVoiceSearch } from "@/hooks/useVoiceSearch";
 import { useSubscription } from "@/hooks/useSubscription";
 import { PaywallOverlay } from "@/components/PaywallOverlay";
+import { ImageUpload } from "@/components/diagnostico/ImageUpload";
 import { jsPDF } from "jspdf";
 import { toast } from "sonner";
+import ReactMarkdown from "react-markdown";
 import {
   Send,
   Loader2,
@@ -64,8 +66,56 @@ const quickPrompts = [
   },
 ];
 
+function MessageBubble({ msg }: { msg: DiagnosisMessage }) {
+  const isUser = msg.role === "user";
+
+  return (
+    <div className={`flex gap-3 ${isUser ? "justify-end" : "justify-start"}`}>
+      {!isUser && (
+        <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+          <Bot className="w-4 h-4 text-primary" />
+        </div>
+      )}
+      <div
+        className={`max-w-[80%] rounded-lg px-4 py-3 ${
+          isUser
+            ? "bg-primary text-primary-foreground"
+            : "bg-muted text-foreground"
+        }`}
+      >
+        {/* Show attached images */}
+        {msg.images && msg.images.length > 0 && (
+          <div className="flex gap-2 flex-wrap mb-2">
+            {msg.images.map((url, i) => (
+              <img
+                key={i}
+                src={url}
+                alt={`Anexo ${i + 1}`}
+                className="w-24 h-24 object-cover rounded-md border border-primary-foreground/20"
+              />
+            ))}
+          </div>
+        )}
+        {isUser ? (
+          <p className="whitespace-pre-wrap text-sm">{msg.content}</p>
+        ) : (
+          <div className="prose prose-sm dark:prose-invert max-w-none text-sm [&_p]:mb-2 [&_ul]:mb-2 [&_ol]:mb-2">
+            <ReactMarkdown>{msg.content}</ReactMarkdown>
+          </div>
+        )}
+      </div>
+      {isUser && (
+        <div className="flex-shrink-0 w-8 h-8 rounded-full bg-secondary flex items-center justify-center">
+          <User className="w-4 h-4 text-muted-foreground" />
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Diagnostico() {
   const [input, setInput] = useState("");
+  const [pendingImages, setPendingImages] = useState<string[]>([]);
   const { messages, isLoading, error, sendMessage, clearMessages } = useDiagnosis();
   const { hasAccess } = useSubscription();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -150,9 +200,11 @@ export default function Diagnostico() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim() || isLoading) return;
-    sendMessage(input.trim());
+    if ((!input.trim() && pendingImages.length === 0) || isLoading) return;
+    const text = input.trim() || (pendingImages.length > 0 ? "Analise esta(s) imagem(ns) e forneça diagnóstico técnico." : "");
+    sendMessage(text, pendingImages.length > 0 ? pendingImages : undefined);
     setInput("");
+    setPendingImages([]);
   };
 
   const handleQuickPrompt = (prompt: string) => {
@@ -176,8 +228,8 @@ export default function Diagnostico() {
               Diagnóstico por <span className="text-gradient-industrial">Inteligência Artificial</span>
             </h1>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              Descreva o problema, sintoma ou código de erro. A IA irá analisar e 
-              sugerir causas prováveis, testes e soluções.
+              Descreva o problema, envie fotos do painel ou peças, 
+              ou informe o código de erro para um diagnóstico preciso.
             </p>
           </div>
 
@@ -218,38 +270,13 @@ export default function Diagnostico() {
                         Assistente de Diagnóstico
                       </p>
                       <p className="text-center text-sm max-w-md">
-                        Descreva o problema que está enfrentando. Inclua marca, 
-                        modelo e sintomas para um diagnóstico mais preciso.
+                        Descreva o problema, envie fotos do painel ou peças com defeito,
+                        ou informe o código de erro para diagnóstico preciso.
                       </p>
                     </div>
                   ) : (
                     messages.map((msg, i) => (
-                      <div
-                        key={i}
-                        className={`flex gap-3 ${
-                          msg.role === "user" ? "justify-end" : "justify-start"
-                        }`}
-                      >
-                        {msg.role === "assistant" && (
-                          <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                            <Bot className="w-4 h-4 text-primary" />
-                          </div>
-                        )}
-                        <div
-                          className={`max-w-[80%] rounded-lg px-4 py-3 ${
-                            msg.role === "user"
-                              ? "bg-primary text-primary-foreground"
-                              : "bg-muted text-foreground"
-                          }`}
-                        >
-                          <p className="whitespace-pre-wrap text-sm">{msg.content}</p>
-                        </div>
-                        {msg.role === "user" && (
-                          <div className="flex-shrink-0 w-8 h-8 rounded-full bg-secondary flex items-center justify-center">
-                            <User className="w-4 h-4 text-muted-foreground" />
-                          </div>
-                        )}
-                      </div>
+                      <MessageBubble key={i} msg={msg} />
                     ))
                   )}
                   {isLoading && messages[messages.length - 1]?.role === "user" && (
@@ -277,55 +304,63 @@ export default function Diagnostico() {
               {/* Input */}
               <div className="border-t border-border p-4">
                 <form onSubmit={handleSubmit} className="flex gap-2">
-                  <div className="flex-1 relative">
-                    <Textarea
-                      value={isListening ? transcript || input : input}
-                      onChange={(e) => setInput(e.target.value)}
-                      placeholder={isListening ? "Ouvindo... fale o problema" : "Descreva o problema, sintoma ou código de erro..."}
-                      className={`min-h-[60px] max-h-[120px] resize-none pr-12 ${
-                        isListening ? "ring-2 ring-destructive/50" : ""
-                      }`}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && !e.shiftKey) {
-                          e.preventDefault();
-                          handleSubmit(e);
-                        }
-                      }}
+                  <div className="flex-1 space-y-2">
+                    {/* Image upload area */}
+                    <ImageUpload
+                      images={pendingImages}
+                      onImagesChange={setPendingImages}
                       disabled={isLoading}
                     />
-                    {isSupported && (
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              type="button"
-                              variant={isListening ? "destructive" : "ghost"}
-                              size="icon"
-                              onClick={toggleListening}
-                              className={`absolute right-2 bottom-2 h-9 w-9 ${
-                                isListening ? "animate-pulse" : ""
-                              }`}
-                              disabled={isLoading}
-                            >
-                              {isListening ? (
-                                <MicOff className="w-4 h-4" />
-                              ) : (
-                                <Mic className="w-4 h-4" />
-                              )}
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            {isListening ? "Parar de ouvir" : "Falar problema"}
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    )}
+                    <div className="relative">
+                      <Textarea
+                        value={isListening ? transcript || input : input}
+                        onChange={(e) => setInput(e.target.value)}
+                        placeholder={isListening ? "Ouvindo... fale o problema" : "Descreva o problema, sintoma ou código de erro..."}
+                        className={`min-h-[60px] max-h-[120px] resize-none pr-12 ${
+                          isListening ? "ring-2 ring-destructive/50" : ""
+                        }`}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && !e.shiftKey) {
+                            e.preventDefault();
+                            handleSubmit(e);
+                          }
+                        }}
+                        disabled={isLoading}
+                      />
+                      {isSupported && (
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                type="button"
+                                variant={isListening ? "destructive" : "ghost"}
+                                size="icon"
+                                onClick={toggleListening}
+                                className={`absolute right-2 bottom-2 h-9 w-9 ${
+                                  isListening ? "animate-pulse" : ""
+                                }`}
+                                disabled={isLoading}
+                              >
+                                {isListening ? (
+                                  <MicOff className="w-4 h-4" />
+                                ) : (
+                                  <Mic className="w-4 h-4" />
+                                )}
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              {isListening ? "Parar de ouvir" : "Falar problema"}
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      )}
+                    </div>
                   </div>
                   <div className="flex flex-col gap-2">
                     <Button
                       type="submit"
                       size="icon"
-                      disabled={!input.trim() || isLoading}
+                      disabled={(!input.trim() && pendingImages.length === 0) || isLoading}
                       className="h-10 w-10"
                     >
                       {isLoading ? (
@@ -367,8 +402,8 @@ export default function Diagnostico() {
           {/* Tips */}
           <div className="mt-6 p-4 rounded-lg bg-muted/50 border border-border">
             <p className="text-sm text-muted-foreground text-center">
-              💡 <strong>Dica:</strong> Seja específico! Informe marca, modelo, sistema afetado 
-              e sintomas observados para diagnósticos mais precisos.
+              📸 <strong>Novo!</strong> Envie fotos do painel, peças ou componentes para diagnóstico visual por IA. 
+              💡 Seja específico! Informe marca, modelo e sintomas para resultados mais precisos.
             </p>
           </div>
         </div>
