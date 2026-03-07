@@ -3,6 +3,7 @@ import { useState, useCallback } from "react";
 export type DiagnosisMessage = {
   role: "user" | "assistant";
   content: string;
+  images?: string[]; // public URLs of uploaded images
 };
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/diagnosis-chat`;
@@ -12,8 +13,8 @@ export function useDiagnosis() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const sendMessage = useCallback(async (input: string) => {
-    const userMsg: DiagnosisMessage = { role: "user", content: input };
+  const sendMessage = useCallback(async (input: string, images?: string[]) => {
+    const userMsg: DiagnosisMessage = { role: "user", content: input, images };
     setMessages(prev => [...prev, userMsg]);
     setIsLoading(true);
     setError(null);
@@ -34,13 +35,20 @@ export function useDiagnosis() {
     };
 
     try {
+      // Build message payload with images for the API
+      const apiMessages = [...messages, userMsg].map(m => ({
+        role: m.role,
+        content: m.content,
+        ...(m.images && m.images.length > 0 ? { images: m.images } : {}),
+      }));
+
       const resp = await fetch(CHAT_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
         },
-        body: JSON.stringify({ messages: [...messages, userMsg] }),
+        body: JSON.stringify({ messages: apiMessages }),
       });
 
       if (!resp.ok) {
