@@ -56,32 +56,17 @@ const systemOptions = [
   { value: "hidraulico", label: "Sistema Hidráulico", icon: Droplets },
   { value: "eletronico", label: "Eletrônica Embarcada", icon: Cpu },
   { value: "transmissao", label: "Transmissão", icon: Cog },
-  { value: "eletrico", label: "Sistema Elétrico", icon: Zap },
-  { value: "freio", label: "Freios", icon: AlertTriangle },
+  { value: "freios", label: "Freios", icon: AlertTriangle },
   { value: "arrefecimento", label: "Arrefecimento", icon: Droplets },
   { value: "combustivel", label: "Combustível", icon: Zap },
   { value: "direcao", label: "Direção", icon: Cog },
-  { value: "pneumatico", label: "Sistema Pneumático", icon: Wind },
+  { value: "aftertreatment", label: "Aftertreatment / Emissões", icon: Wind },
+  { value: "sensores", label: "Sensores", icon: Cpu },
 ];
 
-const machineTypeOptions = [
-  "Escavadeira Hidráulica",
-  "Pá Carregadeira",
-  "Trator Agrícola",
-  "Caminhão",
-  "Motoniveladora",
-  "Colheitadeira",
-  "Trator de Esteiras",
-  "Minicarregadeira",
-  "Miniescavadeira",
-  "Caminhão Fora de Estrada",
-  "Caminhão Articulado",
-  "Retroescavadeira",
-  "Guindaste",
-  "Rolo Compactador",
-  "Escavadeira Mineração",
-  "Manipulador Telescópico",
-  "Plataforma Elevatória",
+const brandOptions = [
+  "Volvo", "Caterpillar", "Komatsu", "John Deere", "New Holland",
+  "Case", "JCB", "Hitachi", "Hyundai", "Doosan",
 ];
 
 const getSeverityBadge = (severity: string) => {
