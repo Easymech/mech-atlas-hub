@@ -20,6 +20,7 @@ interface FaultCodeFilters {
   query?: string;
   brand?: string;
   system?: string;
+  machineType?: string;
 }
 
 export function useFaultCodes(filters: FaultCodeFilters = {}) {
