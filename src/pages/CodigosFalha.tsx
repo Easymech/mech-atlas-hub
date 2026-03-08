@@ -105,8 +105,7 @@ const getSeverityBadge = (severity: string) => {
 export default function CodigosFalha() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSystem, setSelectedSystem] = useState<string>("");
-  const [searchBrand, setSearchBrand] = useState("");
-  const [selectedMachineType, setSelectedMachineType] = useState<string>("");
+  const [selectedBrand, setSelectedBrand] = useState<string>("");
   const [selectedCodeType, setSelectedCodeType] = useState<string>("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -114,8 +113,7 @@ export default function CodigosFalha() {
   const filterParams = {
     query: searchQuery || undefined,
     system: selectedSystem || undefined,
-    brand: searchBrand || undefined,
-    machineType: selectedMachineType || undefined,
+    brand: selectedBrand || undefined,
     codeType: selectedCodeType || undefined,
   };
 
