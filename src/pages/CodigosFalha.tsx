@@ -232,9 +232,16 @@ export default function CodigosFalha() {
               {/* OCR Scanner */}
               <OcrScanner
                 onCodesFound={(codes) => {
-                  setSearchQuery(codes[0] || "");
+                  const code = codes[0] || "";
+                  setSearchQuery(code);
+                  setSelectedSystem("");
+                  setSelectedBrand("");
+                  setSelectedCodeType("");
                   setShowSuggestions(false);
-                  toast.success(`Código "${codes[0]}" inserido na busca`);
+                  toast.success(`Código "${code}" inserido na busca`);
+                  setTimeout(() => {
+                    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }, 500);
                 }}
               />
 
