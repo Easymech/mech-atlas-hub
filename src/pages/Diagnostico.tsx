@@ -17,6 +17,7 @@ import { useVoiceSearch } from "@/hooks/useVoiceSearch";
 import { useSubscription } from "@/hooks/useSubscription";
 import { PaywallOverlay } from "@/components/PaywallOverlay";
 import { ImageUpload } from "@/components/diagnostico/ImageUpload";
+import { OcrScanner } from "@/components/diagnostico/OcrScanner";
 import { jsPDF } from "jspdf";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
@@ -119,6 +120,11 @@ export default function Diagnostico() {
   const { messages, isLoading, error, sendMessage, clearMessages } = useDiagnosis();
   const { hasAccess } = useSubscription();
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const handleOcrCodes = useCallback((codes: string[], imageUrl: string) => {
+    const prompt = `Encontrei os seguintes códigos de erro no painel via scanner OCR: ${codes.join(", ")}. Por favor, analise cada código e forneça diagnóstico completo.`;
+    sendMessage(prompt, [imageUrl]);
+  }, [sendMessage]);
 
   const handleVoiceResult = useCallback((transcript: string) => {
     setInput(transcript);
@@ -302,7 +308,10 @@ export default function Diagnostico() {
               )}
 
               {/* Input */}
-              <div className="border-t border-border p-4">
+              <div className="border-t border-border p-4 space-y-3">
+                {/* OCR Scanner */}
+                <OcrScanner onCodesFound={handleOcrCodes} disabled={isLoading} />
+
                 <form onSubmit={handleSubmit} className="flex gap-2">
                   <div className="flex-1 space-y-2">
                     {/* Image upload area */}
@@ -402,8 +411,9 @@ export default function Diagnostico() {
           {/* Tips */}
           <div className="mt-6 p-4 rounded-lg bg-muted/50 border border-border">
             <p className="text-sm text-muted-foreground text-center">
-              📸 <strong>Novo!</strong> Envie fotos do painel, peças ou componentes para diagnóstico visual por IA. 
-              💡 Seja específico! Informe marca, modelo e sintomas para resultados mais precisos.
+              🔍 <strong>Scanner OCR!</strong> Aponte a câmera para o painel e leia códigos automaticamente. 
+              📸 Envie fotos para diagnóstico visual. 
+              💡 Informe marca, modelo e sintomas para resultados mais precisos.
             </p>
           </div>
         </div>
