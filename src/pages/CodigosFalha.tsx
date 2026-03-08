@@ -48,6 +48,7 @@ import {
   TestTube,
   Mic,
   MicOff,
+  Truck,
 } from "lucide-react";
 
 const systemOptions = [
