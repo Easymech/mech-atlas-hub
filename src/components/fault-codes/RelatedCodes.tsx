@@ -15,40 +15,13 @@ export function RelatedCodes({ code, system, brand, currentId, onNavigate }: Rel
 
   if (isLoading || !data) return null;
 
-  const { crossBrand, sameBrand, similar } = data;
-  const hasAny = crossBrand.length > 0 || sameBrand.length > 0 || similar.length > 0;
+  const { sameBrand, similar } = data;
+  const hasAny = sameBrand.length > 0 || similar.length > 0;
 
   if (!hasAny) return null;
 
   return (
     <div className="mt-4 space-y-4">
-      {crossBrand.length > 0 && (
-        <div>
-          <h5 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
-            <GitCompareArrows className="w-4 h-4 text-primary" />
-            Diagnóstico Cruzado — Outras Marcas
-          </h5>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {crossBrand.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => onNavigate(item.code)}
-                className="flex items-center gap-2 p-2.5 rounded-md border border-border bg-muted/30 hover:bg-muted/60 transition-colors text-left group"
-              >
-                <Badge variant="outline" className="font-mono text-xs shrink-0">
-                  {item.code}
-                </Badge>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs text-muted-foreground line-clamp-1">{item.description}</p>
-                  {item.brand && <span className="text-xs text-primary font-medium">{item.brand}</span>}
-                </div>
-                <ArrowRight className="w-3 h-3 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
       {sameBrand.length > 0 && (
         <div>
           <h5 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
@@ -71,7 +44,7 @@ export function RelatedCodes({ code, system, brand, currentId, onNavigate }: Rel
         </div>
       )}
 
-      {similar.length > 0 && crossBrand.length === 0 && sameBrand.length === 0 && (
+      {similar.length > 0 && sameBrand.length === 0 && (
         <div>
           <h5 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
             <Layers className="w-4 h-4 text-primary" />
