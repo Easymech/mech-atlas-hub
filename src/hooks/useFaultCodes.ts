@@ -42,8 +42,8 @@ function buildSearchFilter(query: string): string {
   const sidPidMatch = q.match(/^(SID|PID|SPN)\s*(\d+)\s*[-/]\s*(\d+)$/i);
   if (sidPidMatch) {
     const [, type, num, fmi] = sidPidMatch;
-    // Search: code contains "SID 22" AND code contains "FMI 3" or just the number
-    return `code.ilike.%${type.toUpperCase()} ${num}%FMI ${fmi}%,code.ilike.%${type.toUpperCase()} ${num}%${fmi}%`;
+    // Search broadly: code contains "SID 22" (with or without exact FMI match)
+    return `code.ilike.%${type.toUpperCase()} ${num}%`;
   }
 
   // "MID 128-SID 22-FMI 3" style
