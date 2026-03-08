@@ -56,32 +56,17 @@ const systemOptions = [
   { value: "hidraulico", label: "Sistema Hidráulico", icon: Droplets },
   { value: "eletronico", label: "Eletrônica Embarcada", icon: Cpu },
   { value: "transmissao", label: "Transmissão", icon: Cog },
-  { value: "eletrico", label: "Sistema Elétrico", icon: Zap },
-  { value: "freio", label: "Freios", icon: AlertTriangle },
+  { value: "freios", label: "Freios", icon: AlertTriangle },
   { value: "arrefecimento", label: "Arrefecimento", icon: Droplets },
   { value: "combustivel", label: "Combustível", icon: Zap },
   { value: "direcao", label: "Direção", icon: Cog },
-  { value: "pneumatico", label: "Sistema Pneumático", icon: Wind },
+  { value: "aftertreatment", label: "Aftertreatment / Emissões", icon: Wind },
+  { value: "sensores", label: "Sensores", icon: Cpu },
 ];
 
-const machineTypeOptions = [
-  "Escavadeira Hidráulica",
-  "Pá Carregadeira",
-  "Trator Agrícola",
-  "Caminhão",
-  "Motoniveladora",
-  "Colheitadeira",
-  "Trator de Esteiras",
-  "Minicarregadeira",
-  "Miniescavadeira",
-  "Caminhão Fora de Estrada",
-  "Caminhão Articulado",
-  "Retroescavadeira",
-  "Guindaste",
-  "Rolo Compactador",
-  "Escavadeira Mineração",
-  "Manipulador Telescópico",
-  "Plataforma Elevatória",
+const brandOptions = [
+  "Volvo", "Caterpillar", "Komatsu", "John Deere", "New Holland",
+  "Case", "JCB", "Hitachi", "Hyundai", "Doosan",
 ];
 
 const getSeverityBadge = (severity: string) => {
@@ -120,8 +105,7 @@ const getSeverityBadge = (severity: string) => {
 export default function CodigosFalha() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSystem, setSelectedSystem] = useState<string>("");
-  const [searchBrand, setSearchBrand] = useState("");
-  const [selectedMachineType, setSelectedMachineType] = useState<string>("");
+  const [selectedBrand, setSelectedBrand] = useState<string>("");
   const [selectedCodeType, setSelectedCodeType] = useState<string>("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -129,8 +113,7 @@ export default function CodigosFalha() {
   const filterParams = {
     query: searchQuery || undefined,
     system: selectedSystem || undefined,
-    brand: searchBrand || undefined,
-    machineType: selectedMachineType || undefined,
+    brand: selectedBrand || undefined,
     codeType: selectedCodeType || undefined,
   };
 
@@ -262,16 +245,16 @@ export default function CodigosFalha() {
                     ))}
                   </SelectContent>
                 </Select>
-                <Select value={selectedMachineType || "all"} onValueChange={(v) => setSelectedMachineType(v === "all" ? "" : v)}>
+                <Select value={selectedBrand || "all"} onValueChange={(v) => setSelectedBrand(v === "all" ? "" : v)}>
                   <SelectTrigger className="h-10">
                     <Truck className="w-4 h-4 mr-1.5 text-muted-foreground flex-shrink-0" />
-                    <SelectValue placeholder="Tipo de Máquina" />
+                    <SelectValue placeholder="Marca" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Todos os tipos</SelectItem>
-                    {machineTypeOptions.map((type) => (
-                      <SelectItem key={type} value={type}>
-                        {type}
+                    <SelectItem value="all">Todas as marcas</SelectItem>
+                    {brandOptions.map((brand) => (
+                      <SelectItem key={brand} value={brand}>
+                        {brand}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -288,12 +271,6 @@ export default function CodigosFalha() {
                     <SelectItem value="DTC">DTC (OBD-II)</SelectItem>
                   </SelectContent>
                 </Select>
-                <Input
-                  value={searchBrand}
-                  onChange={(e) => setSearchBrand(e.target.value)}
-                  placeholder="Marca"
-                  className="h-10 col-span-2 md:w-[150px]"
-                />
               </div>
             </form>
           </div>
@@ -477,12 +454,12 @@ export default function CodigosFalha() {
               <div className="text-center py-20">
                 <AlertTriangle className="w-16 h-16 mx-auto text-muted-foreground/30 mb-4" />
                 <h3 className="text-xl font-semibold text-foreground mb-2">
-                  {searchQuery || selectedSystem || searchBrand || selectedMachineType
+                   {searchQuery || selectedSystem || selectedBrand || selectedCodeType
                     ? "Nenhum código encontrado"
                     : "Busque um código de erro"}
                 </h3>
                 <p className="text-muted-foreground">
-                  {searchQuery || selectedSystem || searchBrand || selectedMachineType
+                  {searchQuery || selectedSystem || selectedBrand || selectedCodeType
                     ? "Tente ajustar os filtros ou buscar por outro código."
                     : "Digite o código de erro para encontrar informações técnicas detalhadas."}
                 </p>

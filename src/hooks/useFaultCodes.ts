@@ -36,7 +36,7 @@ function applyFilters(query: any, filters: FaultCodeFilters) {
     query = query.or(`code.ilike.%${filters.query}%,description.ilike.%${filters.query}%`);
   }
   if (filters.brand) {
-    query = query.ilike("brand", `%${filters.brand}%`);
+    query = query.eq("brand", filters.brand);
   }
   if (filters.system) {
     query = query.eq("system", filters.system);
