@@ -122,6 +122,7 @@ export default function CodigosFalha() {
   const [selectedSystem, setSelectedSystem] = useState<string>("");
   const [searchBrand, setSearchBrand] = useState("");
   const [selectedMachineType, setSelectedMachineType] = useState<string>("");
+  const [selectedCodeType, setSelectedCodeType] = useState<string>("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
 
@@ -130,6 +131,7 @@ export default function CodigosFalha() {
     system: selectedSystem || undefined,
     brand: searchBrand || undefined,
     machineType: selectedMachineType || undefined,
+    codeType: selectedCodeType || undefined,
   };
 
   const { data: faultCodes, isLoading } = useFaultCodes(filterParams);
@@ -272,6 +274,18 @@ export default function CodigosFalha() {
                         {type}
                       </SelectItem>
                     ))}
+                  </SelectContent>
+                </Select>
+                <Select value={selectedCodeType || "all"} onValueChange={(v) => setSelectedCodeType(v === "all" ? "" : v)}>
+                  <SelectTrigger className="h-10">
+                    <SelectValue placeholder="Tipo de Código" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos os tipos</SelectItem>
+                    <SelectItem value="SPN/FMI">SPN/FMI (J1939)</SelectItem>
+                    <SelectItem value="MID/PID/FMI">MID/PID/FMI</SelectItem>
+                    <SelectItem value="MID/SID/FMI">MID/SID/FMI</SelectItem>
+                    <SelectItem value="DTC">DTC (OBD-II)</SelectItem>
                   </SelectContent>
                 </Select>
                 <Input
