@@ -31,9 +31,43 @@ interface FaultCodeFilters {
   codeType?: string;
 }
 
+/**
+ * Normalizes OCR-detected codes into flexible search tokens.
+ * E.g. "SID 22-3" → searches for codes containing "SID 22" AND "3" (FMI part)
+ */
+function buildSearchFilter(query: string): string {
+  const q = query.trim();
+
+  // If query contains a dash like "SID 22-3", split into component + FMI
+  const sidPidMatch = q.match(/^(SID|PID|SPN)\s*(\d+)\s*[-/]\s*(\d+)$/i);
+  if (sidPidMatch) {
+    const [, type, num, fmi] = sidPidMatch;
+    // Search: code contains "SID 22" AND code contains "FMI 3" or just the number
+    return `code.ilike.%${type.toUpperCase()} ${num}%FMI ${fmi}%,code.ilike.%${type.toUpperCase()} ${num}%${fmi}%`;
+  }
+
+  // "MID 128-SID 22-FMI 3" style
+  const fullMidMatch = q.match(/^MID\s*(\d+)\s*[-/]?\s*(SID|PID)\s*(\d+)\s*[-/]?\s*(?:FMI\s*)?(\d+)$/i);
+  if (fullMidMatch) {
+    const [, mid, type, num, fmi] = fullMidMatch;
+    return `code.ilike.%MID ${mid}%${type.toUpperCase()} ${num}%FMI ${fmi}%`;
+  }
+
+  // "SPN 100-3" or "SPN 100 FMI 3"
+  const spnMatch = q.match(/^SPN\s*(\d+)\s*[-/]?\s*(?:FMI\s*)?(\d+)$/i);
+  if (spnMatch) {
+    const [, spn, fmi] = spnMatch;
+    return `code.ilike.%SPN ${spn}%FMI ${fmi}%,code.ilike.%SPN ${spn}%${fmi}%`;
+  }
+
+  // Default: search code and description with ilike
+  return `code.ilike.%${q}%,description.ilike.%${q}%`;
+}
+
 function applyFilters(query: any, filters: FaultCodeFilters) {
   if (filters.query) {
-    query = query.or(`code.ilike.%${filters.query}%,description.ilike.%${filters.query}%`);
+    const searchFilter = buildSearchFilter(filters.query);
+    query = query.or(searchFilter);
   }
   if (filters.brand) {
     query = query.eq("brand", filters.brand);
