@@ -48,6 +48,7 @@ import {
   TestTube,
   Mic,
   MicOff,
+  Truck,
 } from "lucide-react";
 
 const systemOptions = [
@@ -57,6 +58,26 @@ const systemOptions = [
   { value: "transmissao", label: "Transmissão", icon: Cog },
   { value: "pneumatico", label: "Sistema Pneumático", icon: Wind },
   { value: "eletronico", label: "Eletrônica Embarcada", icon: Cpu },
+];
+
+const machineTypeOptions = [
+  "Escavadeira Hidráulica",
+  "Pá Carregadeira",
+  "Trator Agrícola",
+  "Caminhão",
+  "Motoniveladora",
+  "Colheitadeira",
+  "Trator de Esteiras",
+  "Minicarregadeira",
+  "Miniescavadeira",
+  "Caminhão Fora de Estrada",
+  "Caminhão Articulado",
+  "Retroescavadeira",
+  "Guindaste",
+  "Rolo Compactador",
+  "Escavadeira Mineração",
+  "Manipulador Telescópico",
+  "Plataforma Elevatória",
 ];
 
 const getSeverityBadge = (severity: string) => {
@@ -96,6 +117,7 @@ export default function CodigosFalha() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSystem, setSelectedSystem] = useState<string>("");
   const [searchBrand, setSearchBrand] = useState("");
+  const [selectedMachineType, setSelectedMachineType] = useState<string>("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
 
@@ -103,6 +125,7 @@ export default function CodigosFalha() {
     query: searchQuery || undefined,
     system: selectedSystem || undefined,
     brand: searchBrand || undefined,
+    machineType: selectedMachineType || undefined,
   });
 
   const { data: suggestions, isLoading: suggestionsLoading } = useSmartSearch(searchQuery);
@@ -225,6 +248,20 @@ export default function CodigosFalha() {
                     </SelectItem>
                   ))}
                 </SelectContent>
+               </Select>
+              <Select value={selectedMachineType || "all"} onValueChange={(v) => setSelectedMachineType(v === "all" ? "" : v)}>
+                <SelectTrigger className="w-full md:w-[220px] h-12">
+                  <Truck className="w-4 h-4 mr-2 text-muted-foreground" />
+                  <SelectValue placeholder="Tipo de Máquina" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos os tipos</SelectItem>
+                  {machineTypeOptions.map((type) => (
+                    <SelectItem key={type} value={type}>
+                      {type}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
               <Input
                 value={searchBrand}
@@ -268,9 +305,11 @@ export default function CodigosFalha() {
                             <p className="font-medium text-foreground line-clamp-1">
                               {fault.description}
                             </p>
-                            <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
+                            <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground flex-wrap">
                               {fault.brand && <span>{fault.brand}</span>}
-                              {fault.brand && fault.system && <span>•</span>}
+                              {fault.brand && fault.machine_type && <span>•</span>}
+                              {fault.machine_type && <span>{fault.machine_type}</span>}
+                              {(fault.brand || fault.machine_type) && fault.system && <span>•</span>}
                               <span className="capitalize">{fault.system}</span>
                             </div>
                           </div>
@@ -357,12 +396,12 @@ export default function CodigosFalha() {
               <div className="text-center py-20">
                 <AlertTriangle className="w-16 h-16 mx-auto text-muted-foreground/30 mb-4" />
                 <h3 className="text-xl font-semibold text-foreground mb-2">
-                  {searchQuery || selectedSystem || searchBrand
+                  {searchQuery || selectedSystem || searchBrand || selectedMachineType
                     ? "Nenhum código encontrado"
                     : "Busque um código de erro"}
                 </h3>
                 <p className="text-muted-foreground">
-                  {searchQuery || selectedSystem || searchBrand
+                  {searchQuery || selectedSystem || searchBrand || selectedMachineType
                     ? "Tente ajustar os filtros ou buscar por outro código."
                     : "Digite o código de erro para encontrar informações técnicas detalhadas."}
                 </p>

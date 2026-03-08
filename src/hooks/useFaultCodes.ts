@@ -20,6 +20,7 @@ interface FaultCodeFilters {
   query?: string;
   brand?: string;
   system?: string;
+  machineType?: string;
 }
 
 export function useFaultCodes(filters: FaultCodeFilters = {}) {
@@ -41,6 +42,10 @@ export function useFaultCodes(filters: FaultCodeFilters = {}) {
 
       if (filters.system) {
         query = query.eq("system", filters.system);
+      }
+
+      if (filters.machineType) {
+        query = query.eq("machine_type", filters.machineType);
       }
 
       const { data, error } = await query.limit(50);
