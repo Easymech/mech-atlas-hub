@@ -110,6 +110,7 @@ export default function CodigosFalha() {
   const [selectedCodeType, setSelectedCodeType] = useState<string>("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   const filterParams = {
     query: searchQuery || undefined,
