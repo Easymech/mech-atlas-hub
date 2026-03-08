@@ -60,6 +60,26 @@ const systemOptions = [
   { value: "eletronico", label: "Eletrônica Embarcada", icon: Cpu },
 ];
 
+const machineTypeOptions = [
+  "Escavadeira Hidráulica",
+  "Pá Carregadeira",
+  "Trator Agrícola",
+  "Caminhão",
+  "Motoniveladora",
+  "Colheitadeira",
+  "Trator de Esteiras",
+  "Minicarregadeira",
+  "Miniescavadeira",
+  "Caminhão Fora de Estrada",
+  "Caminhão Articulado",
+  "Retroescavadeira",
+  "Guindaste",
+  "Rolo Compactador",
+  "Escavadeira Mineração",
+  "Manipulador Telescópico",
+  "Plataforma Elevatória",
+];
+
 const getSeverityBadge = (severity: string) => {
   switch (severity) {
     case "critical":
