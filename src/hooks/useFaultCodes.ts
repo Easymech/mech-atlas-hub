@@ -23,6 +23,22 @@ interface FaultCodeFilters {
   machineType?: string;
 }
 
+function applyFilters(query: any, filters: FaultCodeFilters) {
+  if (filters.query) {
+    query = query.or(`code.ilike.%${filters.query}%,description.ilike.%${filters.query}%`);
+  }
+  if (filters.brand) {
+    query = query.ilike("brand", `%${filters.brand}%`);
+  }
+  if (filters.system) {
+    query = query.eq("system", filters.system);
+  }
+  if (filters.machineType) {
+    query = query.eq("machine_type", filters.machineType);
+  }
+  return query;
+}
+
 export function useFaultCodes(filters: FaultCodeFilters = {}) {
   return useQuery({
     queryKey: ["fault-codes", filters],
@@ -32,26 +48,30 @@ export function useFaultCodes(filters: FaultCodeFilters = {}) {
         .select("*")
         .order("code", { ascending: true });
 
-      if (filters.query) {
-        query = query.or(`code.ilike.%${filters.query}%,description.ilike.%${filters.query}%`);
-      }
-
-      if (filters.brand) {
-        query = query.ilike("brand", `%${filters.brand}%`);
-      }
-
-      if (filters.system) {
-        query = query.eq("system", filters.system);
-      }
-
-      if (filters.machineType) {
-        query = query.eq("machine_type", filters.machineType);
-      }
+      query = applyFilters(query, filters);
 
       const { data, error } = await query.limit(50);
 
       if (error) throw error;
       return data as FaultCode[];
+    },
+  });
+}
+
+export function useFaultCodesCount(filters: FaultCodeFilters = {}) {
+  return useQuery({
+    queryKey: ["fault-codes-count", filters],
+    queryFn: async () => {
+      let query = supabase
+        .from("fault_codes")
+        .select("*", { count: "exact", head: true });
+
+      query = applyFilters(query, filters);
+
+      const { count, error } = await query;
+
+      if (error) throw error;
+      return count ?? 0;
     },
   });
 }
