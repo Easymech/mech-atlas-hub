@@ -295,7 +295,7 @@ export default function CodigosFalha() {
         </section>
 
         {/* Results Section */}
-        <section className="py-8 px-4">
+        <section className="py-8 px-4" ref={resultsRef}>
           <div className="container mx-auto max-w-4xl">
             {isLoading ? (
               <div className="flex items-center justify-center py-20">
