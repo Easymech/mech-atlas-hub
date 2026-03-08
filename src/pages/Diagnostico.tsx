@@ -308,7 +308,10 @@ export default function Diagnostico() {
               )}
 
               {/* Input */}
-              <div className="border-t border-border p-4">
+              <div className="border-t border-border p-4 space-y-3">
+                {/* OCR Scanner */}
+                <OcrScanner onCodesFound={handleOcrCodes} disabled={isLoading} />
+
                 <form onSubmit={handleSubmit} className="flex gap-2">
                   <div className="flex-1 space-y-2">
                     {/* Image upload area */}
