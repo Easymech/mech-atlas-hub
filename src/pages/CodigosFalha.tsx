@@ -228,6 +228,15 @@ export default function CodigosFalha() {
                 />
               </div>
 
+              {/* OCR Scanner */}
+              <OcrScanner
+                onCodesFound={(codes) => {
+                  setSearchQuery(codes[0] || "");
+                  setShowSuggestions(false);
+                  toast.success(`Código "${codes[0]}" inserido na busca`);
+                }}
+              />
+
               {/* Filters row - grid on mobile, flex on desktop */}
               <div className="grid grid-cols-2 md:flex md:flex-row gap-2">
                 <Select value={selectedSystem} onValueChange={(v) => setSelectedSystem(v === "all" ? "" : v)}>
