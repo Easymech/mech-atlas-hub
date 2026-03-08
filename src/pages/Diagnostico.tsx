@@ -17,6 +17,7 @@ import { useVoiceSearch } from "@/hooks/useVoiceSearch";
 import { useSubscription } from "@/hooks/useSubscription";
 import { PaywallOverlay } from "@/components/PaywallOverlay";
 import { ImageUpload } from "@/components/diagnostico/ImageUpload";
+import { OcrScanner } from "@/components/diagnostico/OcrScanner";
 import { jsPDF } from "jspdf";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
