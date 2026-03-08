@@ -108,49 +108,70 @@ export type Database = {
         Row: {
           brand: string | null
           code: string
+          code_type: string | null
           created_at: string
           description: string
           id: string
+          impact: string | null
           machine_type: string | null
           model: string | null
+          module: string | null
           probable_causes: string[] | null
           recommended_tests: string[] | null
+          repair_time: string | null
           risk_level: string | null
           severity: string | null
           solutions: string[] | null
+          step_by_step_diagnosis: string[] | null
+          symptoms: string[] | null
           system: string
+          tools_needed: string[] | null
           updated_at: string
         }
         Insert: {
           brand?: string | null
           code: string
+          code_type?: string | null
           created_at?: string
           description: string
           id?: string
+          impact?: string | null
           machine_type?: string | null
           model?: string | null
+          module?: string | null
           probable_causes?: string[] | null
           recommended_tests?: string[] | null
+          repair_time?: string | null
           risk_level?: string | null
           severity?: string | null
           solutions?: string[] | null
+          step_by_step_diagnosis?: string[] | null
+          symptoms?: string[] | null
           system: string
+          tools_needed?: string[] | null
           updated_at?: string
         }
         Update: {
           brand?: string | null
           code?: string
+          code_type?: string | null
           created_at?: string
           description?: string
           id?: string
+          impact?: string | null
           machine_type?: string | null
           model?: string | null
+          module?: string | null
           probable_causes?: string[] | null
           recommended_tests?: string[] | null
+          repair_time?: string | null
           risk_level?: string | null
           severity?: string | null
           solutions?: string[] | null
+          step_by_step_diagnosis?: string[] | null
+          symptoms?: string[] | null
           system?: string
+          tools_needed?: string[] | null
           updated_at?: string
         }
         Relationships: []

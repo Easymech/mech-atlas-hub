@@ -14,6 +14,13 @@ export interface FaultCode {
   solutions: string[] | null;
   severity: string;
   risk_level: string | null;
+  module: string | null;
+  code_type: string | null;
+  symptoms: string[] | null;
+  step_by_step_diagnosis: string[] | null;
+  tools_needed: string[] | null;
+  impact: string | null;
+  repair_time: string | null;
 }
 
 interface FaultCodeFilters {

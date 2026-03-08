@@ -336,19 +336,38 @@ export default function CodigosFalha() {
                       </AccordionTrigger>
                       <AccordionContent className="px-6 pb-6 pt-2">
                         <div className="space-y-6">
-                          {/* Description */}
+                          {/* Description + metadata */}
                           <div>
                             <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
                               <AlertTriangle className="w-4 h-4 text-primary" />
                               Descrição Técnica
                             </h4>
                             <p className="text-muted-foreground">{fault.description}</p>
+                            <div className="flex flex-wrap gap-2 mt-3">
+                              {fault.module && <Badge variant="outline" className="text-xs">Módulo: {fault.module}</Badge>}
+                              {fault.code_type && <Badge variant="outline" className="text-xs">Tipo: {fault.code_type}</Badge>}
+                              {fault.repair_time && <Badge variant="outline" className="text-xs">⏱ Reparo: {fault.repair_time}</Badge>}
+                            </div>
                             {fault.risk_level && (
-                              <p className="text-sm text-destructive mt-2">
-                                ⚠️ Risco: {fault.risk_level}
-                              </p>
+                              <p className="text-sm text-destructive mt-2">⚠️ Risco: {fault.risk_level}</p>
+                            )}
+                            {fault.impact && (
+                              <p className="text-sm text-muted-foreground mt-1">💥 Impacto: {fault.impact}</p>
                             )}
                           </div>
+
+                          {/* Symptoms */}
+                          {fault.symptoms && fault.symptoms.length > 0 && (
+                            <div>
+                              <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                                <AlertCircle className="w-4 h-4 text-primary" />
+                                Sintomas
+                              </h4>
+                              <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+                                {fault.symptoms.map((s, i) => <li key={i}>{s}</li>)}
+                              </ul>
+                            </div>
+                          )}
 
                           <PaywallOverlay requiredPlan="elite" hasAccess={hasAccess("elite")} featureName="Detalhes Técnicos">
                           {/* Probable Causes */}
@@ -366,6 +385,21 @@ export default function CodigosFalha() {
                             </div>
                           )}
 
+                          {/* Step-by-step Diagnosis */}
+                          {fault.step_by_step_diagnosis && fault.step_by_step_diagnosis.length > 0 && (
+                            <div>
+                              <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                                <TestTube className="w-4 h-4 text-primary" />
+                                Diagnóstico Passo a Passo
+                              </h4>
+                              <ol className="list-decimal list-inside space-y-1 text-muted-foreground">
+                                {fault.step_by_step_diagnosis.map((step, index) => (
+                                  <li key={index}>{step}</li>
+                                ))}
+                              </ol>
+                            </div>
+                          )}
+
                           {/* Recommended Tests */}
                           {fault.recommended_tests && fault.recommended_tests.length > 0 && (
                             <div>
@@ -378,6 +412,21 @@ export default function CodigosFalha() {
                                   <li key={index}>{test}</li>
                                 ))}
                               </ol>
+                            </div>
+                          )}
+
+                          {/* Tools Needed */}
+                          {fault.tools_needed && fault.tools_needed.length > 0 && (
+                            <div>
+                              <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                                <Wrench className="w-4 h-4 text-primary" />
+                                Ferramentas Necessárias
+                              </h4>
+                              <div className="flex flex-wrap gap-2">
+                                {fault.tools_needed.map((tool, index) => (
+                                  <Badge key={index} variant="secondary" className="text-xs">{tool}</Badge>
+                                ))}
+                              </div>
                             </div>
                           )}
 
