@@ -121,6 +121,11 @@ export default function Diagnostico() {
   const { hasAccess } = useSubscription();
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  const handleOcrCodes = useCallback((codes: string[], imageUrl: string) => {
+    const prompt = `Encontrei os seguintes códigos de erro no painel via scanner OCR: ${codes.join(", ")}. Por favor, analise cada código e forneça diagnóstico completo.`;
+    sendMessage(prompt, [imageUrl]);
+  }, [sendMessage]);
+
   const handleVoiceResult = useCallback((transcript: string) => {
     setInput(transcript);
     toast.success(`Voz reconhecida: "${transcript}"`);
