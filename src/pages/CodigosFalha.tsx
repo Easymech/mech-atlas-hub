@@ -311,9 +311,11 @@ export default function CodigosFalha() {
                             </p>
                             <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground flex-wrap">
                               {fault.brand && <span>{fault.brand}</span>}
-                              {fault.brand && fault.machine_type && <span>•</span>}
+                              {fault.brand && fault.model && <span className="text-muted-foreground/50">—</span>}
+                              {fault.model && <span className="font-medium text-foreground/70">{fault.model}</span>}
+                              {(fault.brand || fault.model) && fault.machine_type && <span>•</span>}
                               {fault.machine_type && <span>{fault.machine_type}</span>}
-                              {(fault.brand || fault.machine_type) && fault.system && <span>•</span>}
+                              {(fault.brand || fault.machine_type || fault.model) && fault.system && <span>•</span>}
                               <span className="capitalize">{fault.system}</span>
                             </div>
                           </div>
