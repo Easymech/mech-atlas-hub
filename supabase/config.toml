@@ -2,3 +2,6 @@ project_id = "efqbkkcvfiltzijprmgj"
 
 [functions.diagnosis-chat]
 verify_jwt = false
+
+[functions.ocr-scan]
+verify_jwt = false
