@@ -190,8 +190,9 @@ export default function CodigosFalha() {
         {/* Search Section */}
         <section className="py-8 px-4 border-b border-border">
           <div className="container mx-auto">
-            <form onSubmit={handleSearch} className="flex flex-col md:flex-row gap-4 max-w-4xl mx-auto">
-              <div className="flex-1 relative" ref={searchRef}>
+            <form onSubmit={handleSearch} className="max-w-4xl mx-auto space-y-3">
+              {/* Search bar - full width */}
+              <div className="relative" ref={searchRef}>
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 <Input
                   value={isListening ? transcript || searchQuery : searchQuery}
@@ -237,42 +238,46 @@ export default function CodigosFalha() {
                   visible={showSuggestions && searchQuery.length >= 2}
                 />
               </div>
-              <Select value={selectedSystem} onValueChange={(v) => setSelectedSystem(v === "all" ? "" : v)}>
-                <SelectTrigger className="w-full md:w-[200px] h-12">
-                  <SelectValue placeholder="Sistema" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos os sistemas</SelectItem>
-                  {systemOptions.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      <span className="flex items-center gap-2">
-                        <option.icon className="w-4 h-4" />
-                        {option.label}
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-               </Select>
-              <Select value={selectedMachineType || "all"} onValueChange={(v) => setSelectedMachineType(v === "all" ? "" : v)}>
-                <SelectTrigger className="w-full md:w-[220px] h-12">
-                  <Truck className="w-4 h-4 mr-2 text-muted-foreground" />
-                  <SelectValue placeholder="Tipo de Máquina" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos os tipos</SelectItem>
-                  {machineTypeOptions.map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {type}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Input
-                value={searchBrand}
-                onChange={(e) => setSearchBrand(e.target.value)}
-                placeholder="Marca"
-                className="w-full md:w-[150px] h-12"
-              />
+
+              {/* Filters row - grid on mobile, flex on desktop */}
+              <div className="grid grid-cols-2 md:flex md:flex-row gap-2">
+                <Select value={selectedSystem} onValueChange={(v) => setSelectedSystem(v === "all" ? "" : v)}>
+                  <SelectTrigger className="h-10">
+                    <SelectValue placeholder="Sistema" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos os sistemas</SelectItem>
+                    {systemOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        <span className="flex items-center gap-2">
+                          <option.icon className="w-4 h-4" />
+                          {option.label}
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={selectedMachineType || "all"} onValueChange={(v) => setSelectedMachineType(v === "all" ? "" : v)}>
+                  <SelectTrigger className="h-10">
+                    <Truck className="w-4 h-4 mr-1.5 text-muted-foreground flex-shrink-0" />
+                    <SelectValue placeholder="Tipo de Máquina" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos os tipos</SelectItem>
+                    {machineTypeOptions.map((type) => (
+                      <SelectItem key={type} value={type}>
+                        {type}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Input
+                  value={searchBrand}
+                  onChange={(e) => setSearchBrand(e.target.value)}
+                  placeholder="Marca"
+                  className="h-10 col-span-2 md:w-[150px]"
+                />
+              </div>
             </form>
           </div>
         </section>
