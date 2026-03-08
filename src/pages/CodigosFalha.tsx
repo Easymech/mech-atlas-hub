@@ -52,12 +52,16 @@ import {
 } from "lucide-react";
 
 const systemOptions = [
-  { value: "eletrico", label: "Sistema Elétrico", icon: Zap },
-  { value: "hidraulico", label: "Sistema Hidráulico", icon: Droplets },
   { value: "motor", label: "Motor", icon: Settings },
-  { value: "transmissao", label: "Transmissão", icon: Cog },
-  { value: "pneumatico", label: "Sistema Pneumático", icon: Wind },
+  { value: "hidraulico", label: "Sistema Hidráulico", icon: Droplets },
   { value: "eletronico", label: "Eletrônica Embarcada", icon: Cpu },
+  { value: "transmissao", label: "Transmissão", icon: Cog },
+  { value: "eletrico", label: "Sistema Elétrico", icon: Zap },
+  { value: "freio", label: "Freios", icon: AlertTriangle },
+  { value: "arrefecimento", label: "Arrefecimento", icon: Droplets },
+  { value: "combustivel", label: "Combustível", icon: Zap },
+  { value: "direcao", label: "Direção", icon: Cog },
+  { value: "pneumatico", label: "Sistema Pneumático", icon: Wind },
 ];
 
 const machineTypeOptions = [
