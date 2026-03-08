@@ -28,6 +28,7 @@ interface FaultCodeFilters {
   brand?: string;
   system?: string;
   machineType?: string;
+  codeType?: string;
 }
 
 function applyFilters(query: any, filters: FaultCodeFilters) {
@@ -42,6 +43,9 @@ function applyFilters(query: any, filters: FaultCodeFilters) {
   }
   if (filters.machineType) {
     query = query.eq("machine_type", filters.machineType);
+  }
+  if (filters.codeType) {
+    query = query.eq("code_type", filters.codeType);
   }
   return query;
 }

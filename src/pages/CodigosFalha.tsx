@@ -276,6 +276,18 @@ export default function CodigosFalha() {
                     ))}
                   </SelectContent>
                 </Select>
+                <Select value={selectedCodeType || "all"} onValueChange={(v) => setSelectedCodeType(v === "all" ? "" : v)}>
+                  <SelectTrigger className="h-10">
+                    <SelectValue placeholder="Tipo de Código" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos os tipos</SelectItem>
+                    <SelectItem value="SPN/FMI">SPN/FMI (J1939)</SelectItem>
+                    <SelectItem value="MID/PID/FMI">MID/PID/FMI</SelectItem>
+                    <SelectItem value="MID/SID/FMI">MID/SID/FMI</SelectItem>
+                    <SelectItem value="DTC">DTC (OBD-II)</SelectItem>
+                  </SelectContent>
+                </Select>
                 <Input
                   value={searchBrand}
                   onChange={(e) => setSearchBrand(e.target.value)}
