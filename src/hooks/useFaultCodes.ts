@@ -44,6 +44,10 @@ export function useFaultCodes(filters: FaultCodeFilters = {}) {
         query = query.eq("system", filters.system);
       }
 
+      if (filters.machineType) {
+        query = query.eq("machine_type", filters.machineType);
+      }
+
       const { data, error } = await query.limit(50);
 
       if (error) throw error;
