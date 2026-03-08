@@ -296,7 +296,11 @@ export default function CodigosFalha() {
             ) : faultCodes && faultCodes.length > 0 ? (
               <>
                 <p className="text-muted-foreground mb-6">
-                  {faultCodes.length} código{faultCodes.length !== 1 ? "s" : ""} encontrado{faultCodes.length !== 1 ? "s" : ""}
+                  Mostrando {faultCodes.length} de{" "}
+                  <span className="font-semibold text-foreground">
+                    {totalCount !== undefined ? totalCount.toLocaleString("pt-BR") : "..."}
+                  </span>{" "}
+                  resultado{totalCount !== 1 ? "s" : ""}
                 </p>
 
                 <Accordion type="single" collapsible className="space-y-4">
