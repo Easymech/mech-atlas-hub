@@ -245,16 +245,16 @@ export default function CodigosFalha() {
                     ))}
                   </SelectContent>
                 </Select>
-                <Select value={selectedMachineType || "all"} onValueChange={(v) => setSelectedMachineType(v === "all" ? "" : v)}>
+                <Select value={selectedBrand || "all"} onValueChange={(v) => setSelectedBrand(v === "all" ? "" : v)}>
                   <SelectTrigger className="h-10">
                     <Truck className="w-4 h-4 mr-1.5 text-muted-foreground flex-shrink-0" />
-                    <SelectValue placeholder="Tipo de Máquina" />
+                    <SelectValue placeholder="Marca" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Todos os tipos</SelectItem>
-                    {machineTypeOptions.map((type) => (
-                      <SelectItem key={type} value={type}>
-                        {type}
+                    <SelectItem value="all">Todas as marcas</SelectItem>
+                    {brandOptions.map((brand) => (
+                      <SelectItem key={brand} value={brand}>
+                        {brand}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -271,12 +271,6 @@ export default function CodigosFalha() {
                     <SelectItem value="DTC">DTC (OBD-II)</SelectItem>
                   </SelectContent>
                 </Select>
-                <Input
-                  value={searchBrand}
-                  onChange={(e) => setSearchBrand(e.target.value)}
-                  placeholder="Marca"
-                  className="h-10 col-span-2 md:w-[150px]"
-                />
               </div>
             </form>
           </div>
