@@ -23,7 +23,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useFaultCodes } from "@/hooks/useFaultCodes";
+import { useFaultCodes, useFaultCodesCount } from "@/hooks/useFaultCodes";
 import { useSmartSearch } from "@/hooks/useSmartSearch";
 import { useVoiceSearch } from "@/hooks/useVoiceSearch";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -125,12 +125,15 @@ export default function CodigosFalha() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
 
-  const { data: faultCodes, isLoading } = useFaultCodes({
+  const filterParams = {
     query: searchQuery || undefined,
     system: selectedSystem || undefined,
     brand: searchBrand || undefined,
     machineType: selectedMachineType || undefined,
-  });
+  };
+
+  const { data: faultCodes, isLoading } = useFaultCodes(filterParams);
+  const { data: totalCount } = useFaultCodesCount(filterParams);
 
   const { data: suggestions, isLoading: suggestionsLoading } = useSmartSearch(searchQuery);
 
@@ -293,7 +296,11 @@ export default function CodigosFalha() {
             ) : faultCodes && faultCodes.length > 0 ? (
               <>
                 <p className="text-muted-foreground mb-6">
-                  {faultCodes.length} código{faultCodes.length !== 1 ? "s" : ""} encontrado{faultCodes.length !== 1 ? "s" : ""}
+                  Mostrando {faultCodes.length} de{" "}
+                  <span className="font-semibold text-foreground">
+                    {totalCount !== undefined ? totalCount.toLocaleString("pt-BR") : "..."}
+                  </span>{" "}
+                  resultado{totalCount !== 1 ? "s" : ""}
                 </p>
 
                 <Accordion type="single" collapsible className="space-y-4">
