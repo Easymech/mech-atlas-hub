@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from "react";
+import { OcrScanner } from "@/components/diagnostico/OcrScanner";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Input } from "@/components/ui/input";
