@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from "react";
+import { OcrScanner } from "@/components/diagnostico/OcrScanner";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Input } from "@/components/ui/input";
@@ -226,6 +227,15 @@ export default function CodigosFalha() {
                   visible={showSuggestions && searchQuery.length >= 2}
                 />
               </div>
+
+              {/* OCR Scanner */}
+              <OcrScanner
+                onCodesFound={(codes) => {
+                  setSearchQuery(codes[0] || "");
+                  setShowSuggestions(false);
+                  toast.success(`Código "${codes[0]}" inserido na busca`);
+                }}
+              />
 
               {/* Filters row - grid on mobile, flex on desktop */}
               <div className="grid grid-cols-2 md:flex md:flex-row gap-2">
