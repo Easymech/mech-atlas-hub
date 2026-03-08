@@ -248,6 +248,20 @@ export default function CodigosFalha() {
                     </SelectItem>
                   ))}
                 </SelectContent>
+               </Select>
+              <Select value={selectedMachineType || "all"} onValueChange={(v) => setSelectedMachineType(v === "all" ? "" : v)}>
+                <SelectTrigger className="w-full md:w-[220px] h-12">
+                  <Truck className="w-4 h-4 mr-2 text-muted-foreground" />
+                  <SelectValue placeholder="Tipo de Máquina" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos os tipos</SelectItem>
+                  {machineTypeOptions.map((type) => (
+                    <SelectItem key={type} value={type}>
+                      {type}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
               <Input
                 value={searchBrand}
