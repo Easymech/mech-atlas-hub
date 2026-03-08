@@ -1,6 +1,6 @@
 import { useRelatedCodes } from "@/hooks/useSmartSearch";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, GitCompareArrows, Layers } from "lucide-react";
+import { ArrowRight, Layers } from "lucide-react";
 
 interface RelatedCodesProps {
   code: string;
