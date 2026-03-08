@@ -110,6 +110,7 @@ export default function CodigosFalha() {
   const [selectedCodeType, setSelectedCodeType] = useState<string>("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   const filterParams = {
     query: searchQuery || undefined,
@@ -231,9 +232,16 @@ export default function CodigosFalha() {
               {/* OCR Scanner */}
               <OcrScanner
                 onCodesFound={(codes) => {
-                  setSearchQuery(codes[0] || "");
+                  const code = codes[0] || "";
+                  setSearchQuery(code);
+                  setSelectedSystem("");
+                  setSelectedBrand("");
+                  setSelectedCodeType("");
                   setShowSuggestions(false);
-                  toast.success(`Código "${codes[0]}" inserido na busca`);
+                  toast.success(`Código "${code}" inserido na busca`);
+                  setTimeout(() => {
+                    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }, 500);
                 }}
               />
 
@@ -287,7 +295,7 @@ export default function CodigosFalha() {
         </section>
 
         {/* Results Section */}
-        <section className="py-8 px-4">
+        <section className="py-8 px-4" ref={resultsRef}>
           <div className="container mx-auto max-w-4xl">
             {isLoading ? (
               <div className="flex items-center justify-center py-20">
