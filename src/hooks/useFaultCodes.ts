@@ -57,7 +57,7 @@ function buildSearchFilter(query: string): string {
   const spnMatch = q.match(/^SPN\s*(\d+)\s*[-/]?\s*(?:FMI\s*)?(\d+)$/i);
   if (spnMatch) {
     const [, spn, fmi] = spnMatch;
-    return `code.ilike.%SPN ${spn}%FMI ${fmi}%,code.ilike.%SPN ${spn}%${fmi}%`;
+    return `code.ilike.%SPN ${spn}%`;
   }
 
   // Default: search code and description with ilike
