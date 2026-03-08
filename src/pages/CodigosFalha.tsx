@@ -305,9 +305,11 @@ export default function CodigosFalha() {
                             <p className="font-medium text-foreground line-clamp-1">
                               {fault.description}
                             </p>
-                            <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
+                            <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground flex-wrap">
                               {fault.brand && <span>{fault.brand}</span>}
-                              {fault.brand && fault.system && <span>•</span>}
+                              {fault.brand && fault.machine_type && <span>•</span>}
+                              {fault.machine_type && <span>{fault.machine_type}</span>}
+                              {(fault.brand || fault.machine_type) && fault.system && <span>•</span>}
                               <span className="capitalize">{fault.system}</span>
                             </div>
                           </div>
