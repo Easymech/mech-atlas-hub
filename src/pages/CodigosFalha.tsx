@@ -23,7 +23,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useFaultCodes } from "@/hooks/useFaultCodes";
+import { useFaultCodes, useFaultCodesCount } from "@/hooks/useFaultCodes";
 import { useSmartSearch } from "@/hooks/useSmartSearch";
 import { useVoiceSearch } from "@/hooks/useVoiceSearch";
 import { useSubscription } from "@/hooks/useSubscription";
