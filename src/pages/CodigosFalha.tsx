@@ -125,12 +125,15 @@ export default function CodigosFalha() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
 
-  const { data: faultCodes, isLoading } = useFaultCodes({
+  const filterParams = {
     query: searchQuery || undefined,
     system: selectedSystem || undefined,
     brand: searchBrand || undefined,
     machineType: selectedMachineType || undefined,
-  });
+  };
+
+  const { data: faultCodes, isLoading } = useFaultCodes(filterParams);
+  const { data: totalCount } = useFaultCodesCount(filterParams);
 
   const { data: suggestions, isLoading: suggestionsLoading } = useSmartSearch(searchQuery);
 
