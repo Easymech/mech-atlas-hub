@@ -411,8 +411,9 @@ export default function Diagnostico() {
           {/* Tips */}
           <div className="mt-6 p-4 rounded-lg bg-muted/50 border border-border">
             <p className="text-sm text-muted-foreground text-center">
-              📸 <strong>Novo!</strong> Envie fotos do painel, peças ou componentes para diagnóstico visual por IA. 
-              💡 Seja específico! Informe marca, modelo e sintomas para resultados mais precisos.
+              🔍 <strong>Scanner OCR!</strong> Aponte a câmera para o painel e leia códigos automaticamente. 
+              📸 Envie fotos para diagnóstico visual. 
+              💡 Informe marca, modelo e sintomas para resultados mais precisos.
             </p>
           </div>
         </div>
