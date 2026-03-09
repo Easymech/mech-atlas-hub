@@ -319,28 +319,44 @@ export default function CodigosFalha() {
                       value={fault.id}
                       className="border border-border rounded-lg bg-card overflow-hidden"
                     >
-                      <AccordionTrigger className="px-6 py-4 hover:no-underline hover:bg-muted/50">
-                        <div className="flex items-center gap-4 flex-1 text-left">
-                          <div className="flex-shrink-0">
-                            <Badge variant="outline" className="font-mono text-lg px-3 py-1">
+                      <AccordionTrigger className="px-4 sm:px-6 py-4 hover:no-underline hover:bg-muted/50">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 flex-1 text-left w-full">
+                          <div className="flex items-center justify-between sm:justify-start gap-3">
+                            <Badge variant="outline" className="font-mono text-sm sm:text-lg px-2 sm:px-3 py-1 flex-shrink-0">
                               {fault.code}
                             </Badge>
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="font-medium text-foreground line-clamp-1">
-                              {fault.description}
-                            </p>
-                            <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground flex-wrap">
-                              {fault.brand && <span>{fault.brand}</span>}
-                              {fault.brand && fault.model && <span className="text-muted-foreground/50">—</span>}
-                              {fault.model && <span className="font-medium text-foreground/70">{fault.model}</span>}
-                              {(fault.brand || fault.model) && fault.machine_type && <span>•</span>}
-                              {fault.machine_type && <span>{fault.machine_type}</span>}
-                              {(fault.brand || fault.machine_type || fault.model) && fault.system && <span>•</span>}
-                              <span className="capitalize">{fault.system}</span>
+                            <div className="sm:hidden">
+                              {getSeverityBadge(fault.severity)}
                             </div>
                           </div>
-                          {getSeverityBadge(fault.severity)}
+                          <div className="flex-1 min-w-0 space-y-2">
+                            <p className="font-medium text-foreground text-sm sm:text-base line-clamp-2 sm:line-clamp-1">
+                              {fault.description}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-muted-foreground">
+                              {fault.brand && (
+                                <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
+                                  {fault.brand}
+                                </Badge>
+                              )}
+                              {fault.model && (
+                                <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
+                                  {fault.model}
+                                </Badge>
+                              )}
+                              {fault.machine_type && (
+                                <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
+                                  {fault.machine_type}
+                                </Badge>
+                              )}
+                              <Badge variant="outline" className="text-xs px-1.5 py-0.5 capitalize">
+                                {fault.system}
+                              </Badge>
+                            </div>
+                          </div>
+                          <div className="hidden sm:block flex-shrink-0">
+                            {getSeverityBadge(fault.severity)}
+                          </div>
                         </div>
                       </AccordionTrigger>
                       <AccordionContent className="px-6 pb-6 pt-2">
