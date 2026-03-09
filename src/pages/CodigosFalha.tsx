@@ -245,8 +245,8 @@ export default function CodigosFalha() {
                 }}
               />
 
-              {/* Filters row - grid on mobile, flex on desktop */}
-              <div className="grid grid-cols-2 md:flex md:flex-row gap-2">
+              {/* Filters row */}
+              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-center">
                 <Select value={selectedSystem} onValueChange={(v) => setSelectedSystem(v === "all" ? "" : v)}>
                   <SelectTrigger className="h-10">
                     <SelectValue placeholder="Sistema" />
