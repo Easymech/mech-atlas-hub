@@ -248,7 +248,7 @@ export default function CodigosFalha() {
               {/* Filters row */}
               <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-center">
                 <Select value={selectedSystem} onValueChange={(v) => setSelectedSystem(v === "all" ? "" : v)}>
-                  <SelectTrigger className="h-10">
+                  <SelectTrigger className="h-11 w-full sm:w-auto sm:min-w-[180px]">
                     <SelectValue placeholder="Sistema" />
                   </SelectTrigger>
                   <SelectContent>
@@ -264,7 +264,7 @@ export default function CodigosFalha() {
                   </SelectContent>
                 </Select>
                 <Select value={selectedBrand || "all"} onValueChange={(v) => setSelectedBrand(v === "all" ? "" : v)}>
-                  <SelectTrigger className="h-10">
+                  <SelectTrigger className="h-11 w-full sm:w-auto sm:min-w-[160px]">
                     <Truck className="w-4 h-4 mr-1.5 text-muted-foreground flex-shrink-0" />
                     <SelectValue placeholder="Marca" />
                   </SelectTrigger>
@@ -278,7 +278,7 @@ export default function CodigosFalha() {
                   </SelectContent>
                 </Select>
                 <Select value={selectedCodeType || "all"} onValueChange={(v) => setSelectedCodeType(v === "all" ? "" : v)}>
-                  <SelectTrigger className="h-10">
+                  <SelectTrigger className="h-11 w-full sm:w-auto sm:min-w-[180px]">
                     <SelectValue placeholder="Tipo de Código" />
                   </SelectTrigger>
                   <SelectContent>
