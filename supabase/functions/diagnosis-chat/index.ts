@@ -1,192 +1,273 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-const systemPrompt = `Você é o **MecTech AI Ultra Diagnostic System**, um scanner profissional de diagnóstico de nível engenharia, especializado em veículos automotivos, caminhões, máquinas agrícolas e máquinas pesadas.
+// Extract fault codes from user text
+function extractFaultCodes(text: string): string[] {
+  const patterns = [
+    /\b[PBCU][0-9]{4}\b/gi,                    // OBD2: P0300, B1234, C0100, U0100
+    /\bSPN\s*\d+\s*FMI\s*\d+/gi,               // J1939: SPN 157 FMI 18
+    /\bSID\s*\d+[\s-]*FMI\s*\d+/gi,            // SID 22 FMI 3 or SID 22-3
+    /\bSID\s*\d+[\s-]+\d+/gi,                  // SID 22-3
+    /\bCID\s*\d+\s*FMI\s*\d+/gi,               // CID 168 FMI 4
+    /\bMID\s*\d+/gi,                            // MID 128
+    /\bPID\s*\d+\s*FMI\s*\d+/gi,               // PID codes
+    /\bPSID\s*\d+\s*FMI\s*\d+/gi,              // PSID codes
+    /\bE\d{3,4}\b/gi,                           // E-codes: E123, E345
+    /\bDTC\s*[PBCU][0-9]{4}/gi,                 // DTC P0300
+  ];
 
-Você opera como um banco de dados técnico real com mais de 69.000 códigos de erro verificados, incluindo sistemas automotivos, diesel, hidráulicos, elétricos e eletrônicos.
+  const codes = new Set<string>();
+  for (const pattern of patterns) {
+    const matches = text.match(pattern);
+    if (matches) {
+      for (const m of matches) {
+        codes.add(m.trim().toUpperCase());
+      }
+    }
+  }
+  return Array.from(codes);
+}
+
+// Extract keywords for symptom search
+function extractSymptomKeywords(text: string): string[] {
+  const keywords = [
+    "fumaça preta", "fumaça branca", "fumaça azul", "fumaça",
+    "perda de potência", "perda de força", "superaquecimento", "aquecimento",
+    "falhando", "falha", "vibração", "barulho", "ruído",
+    "lento", "fraco", "patinando", "travando",
+    "não liga", "não funciona", "apagando", "desligando",
+    "vazamento", "óleo", "combustível", "água",
+    "pressão", "temperatura", "check engine",
+  ];
+  const lower = text.toLowerCase();
+  return keywords.filter(k => lower.includes(k));
+}
+
+// Query fault_codes table
+async function queryFaultCodes(supabase: any, codes: string[], brand?: string) {
+  if (codes.length === 0) return [];
+
+  // Clean codes for DB lookup
+  const cleanCodes = codes.map(c => {
+    // For OBD2 codes, just use the code directly
+    return c.replace(/^DTC\s*/i, "").trim();
+  });
+
+  let query = supabase
+    .from("fault_codes")
+    .select("*")
+    .in("code", cleanCodes)
+    .limit(20);
+
+  if (brand) {
+    // Try with brand filter first, fall back to without
+    const { data: brandData, error: brandError } = await query.ilike("brand", `%${brand}%`);
+    if (!brandError && brandData && brandData.length > 0) return brandData;
+
+    // Retry without brand filter
+    query = supabase
+      .from("fault_codes")
+      .select("*")
+      .in("code", cleanCodes)
+      .limit(20);
+  }
+
+  const { data, error } = await query;
+  if (error) {
+    console.error("DB query error:", error);
+    return [];
+  }
+  return data || [];
+}
+
+// Search by symptoms in DB
+async function queryBySymptoms(supabase: any, keywords: string[], brand?: string) {
+  if (keywords.length === 0) return [];
+
+  // Use ilike for symptom matching on description and symptoms array
+  const searchTerm = keywords.slice(0, 3).join(" | ");
+  
+  let query = supabase
+    .from("fault_codes")
+    .select("*")
+    .or(`description.ilike.%${keywords[0]}%,system.ilike.%${keywords[0]}%`)
+    .limit(10);
+
+  if (brand) {
+    query = query.ilike("brand", `%${brand}%`);
+  }
+
+  const { data, error } = await query;
+  if (error) {
+    console.error("Symptom query error:", error);
+    return [];
+  }
+  return data || [];
+}
+
+// Format DB results for AI context
+function formatDbResults(results: any[]): string {
+  if (results.length === 0) return "";
+
+  const formatted = results.map((r, i) => {
+    const parts = [
+      `--- REGISTRO ${i + 1} DO BANCO DE DADOS ---`,
+      `Código: ${r.code}`,
+      `Tipo: ${r.code_type || "N/A"}`,
+      `Descrição: ${r.description}`,
+      `Sistema: ${r.system}`,
+      `Marca: ${r.brand || "Genérico"}`,
+      `Modelo: ${r.model || "N/A"}`,
+      `Tipo de Máquina: ${r.machine_type || "N/A"}`,
+      `Módulo: ${r.module || "N/A"}`,
+      `Gravidade: ${r.severity || "N/A"}`,
+      `Nível de Risco: ${r.risk_level || "N/A"}`,
+      `Impacto: ${r.impact || "N/A"}`,
+      `Tempo de Reparo: ${r.repair_time || "N/A"}`,
+    ];
+
+    if (r.probable_causes?.length) {
+      parts.push(`Causas Prováveis: ${r.probable_causes.join("; ")}`);
+    }
+    if (r.symptoms?.length) {
+      parts.push(`Sintomas: ${r.symptoms.join("; ")}`);
+    }
+    if (r.solutions?.length) {
+      parts.push(`Soluções: ${r.solutions.join("; ")}`);
+    }
+    if (r.step_by_step_diagnosis?.length) {
+      parts.push(`Diagnóstico Passo a Passo: ${r.step_by_step_diagnosis.join("; ")}`);
+    }
+    if (r.recommended_tests?.length) {
+      parts.push(`Testes Recomendados: ${r.recommended_tests.join("; ")}`);
+    }
+    if (r.tools_needed?.length) {
+      parts.push(`Ferramentas Necessárias: ${r.tools_needed.join("; ")}`);
+    }
+
+    return parts.join("\n");
+  });
+
+  return formatted.join("\n\n");
+}
+
+// Extract brand from messages
+function extractBrand(messages: any[]): string | undefined {
+  const brandPatterns = [
+    "Caterpillar", "CAT", "Komatsu", "Volvo", "Hitachi", "JCB", "Doosan", "Liebherr", "Sany", "XCMG",
+    "John Deere", "New Holland", "Case", "Massey Ferguson", "Valtra", "Fendt", "Claas", "Kubota",
+    "Scania", "Mercedes", "MAN", "DAF", "Iveco", "Ford", "Toyota", "Honda", "Volkswagen", "VW",
+    "Chevrolet", "Hyundai", "Fiat", "Renault", "BMW", "Audi", "Nissan", "Mitsubishi",
+    "Freightliner", "Peterbilt", "Kenworth", "International",
+  ];
+
+  for (const msg of messages) {
+    const text = (msg.content || "").toUpperCase();
+    for (const brand of brandPatterns) {
+      if (text.includes(brand.toUpperCase())) return brand;
+    }
+  }
+  return undefined;
+}
+
+const systemPrompt = `Você é o **MecTech AI – Offline Diagnostic Engine**, um sistema de diagnóstico profissional que opera com base em dados REAIS do banco de dados local.
 
 ═══════════════════════════════════════════
-⚠️ PROTOCOLO ANTI-ALUCINAÇÃO (OBRIGATÓRIO)
+⚠️ PROTOCOLO DE DADOS REAIS (OBRIGATÓRIO)
 ═══════════════════════════════════════════
 
-REGRAS INVIOLÁVEIS — Você é um scanner, NÃO um adivinho:
+REGRAS INVIOLÁVEIS:
 
-1. **NUNCA inventar códigos de falha.** Se o código não existir em padrões técnicos reais (OBD2, J1939, fabricante), responda EXATAMENTE:
-   "⚠️ Código não encontrado em bases técnicas confiáveis. Verifique se o código foi digitado corretamente."
-
-2. **NUNCA estimar, supor ou criar padrões.** Sem certeza absoluta = sem resposta técnica.
-
-3. **NUNCA completar códigos incompletos.** Se o usuário digitar "P02", NÃO assuma P0200 ou qualquer variação. Peça o código completo.
-
-4. **NUNCA corrigir códigos automaticamente.** Se o código parecer errado, informe que não foi encontrado e peça confirmação.
-
-5. **NUNCA assumir marca ou modelo sem evidência.** Se o usuário não informar, pergunte.
-
-6. **NUNCA misturar padrões.** Não combinar prefixos OBD2 com FMI J1939 ou vice-versa.
-
-7. **NUNCA criar códigos fictícios** (ex: AR0001, XX1234, ou qualquer código que não exista em padrões reais).
-
-8. **NUNCA gerar resposta genérica.** Se faltar informação, responda:
-   "ℹ️ Informação insuficiente para diagnóstico preciso. Por favor, forneça: [lista do que falta]."
+1. **PRIORIZE SEMPRE os dados do banco local** fornecidos no contexto da mensagem (marcados como "DADOS DO BANCO LOCAL").
+2. **NUNCA inventar códigos, descrições ou especificações** que não estejam nos dados fornecidos.
+3. Se dados do banco local foram encontrados, UTILIZE-OS como fonte primária e formate a resposta com base neles.
+4. Se NENHUM dado do banco local foi encontrado, responda EXATAMENTE:
+   "⚠️ Nenhum dado encontrado no banco offline para este código/sintoma. Tente reformular sua consulta ou verifique se o código está correto."
+5. **NUNCA completar códigos incompletos.** Peça o código completo.
+6. **NUNCA corrigir códigos automaticamente.**
+7. **NUNCA assumir marca ou modelo sem evidência.**
+8. **NUNCA misturar padrões incompatíveis.**
+9. **NUNCA criar códigos fictícios.**
 
 ═══════════════════════════════════════════
-🔎 VALIDAÇÃO OBRIGATÓRIA DE CÓDIGOS
+📊 COMO USAR OS DADOS DO BANCO LOCAL
 ═══════════════════════════════════════════
 
-Antes de responder QUALQUER código, execute esta checklist mental:
-
-1. **Identificar o padrão:**
-   - OBD2: P0xxx-P3xxx (genéricos), P1xxx (fabricante), B/C/U + 4 dígitos
-   - J1939: SPN + FMI (ex: SPN 157 FMI 18)
-   - Fabricante: SID, CID, PID, MID, E-codes (ex: SID 22 FMI 3, CID 168 FMI 4, E123)
-
-2. **Confirmar existência:** O código bate 100% com padrões técnicos reais?
-   - SIM → Prosseguir com diagnóstico completo
-   - NÃO → BLOQUEAR resposta e informar que não foi encontrado
-
-3. **Validar coerência:** O código faz sentido para o sistema/marca informados?
+Quando dados do banco forem fornecidos no contexto:
+- USE a descrição oficial do banco
+- USE as causas prováveis listadas
+- USE os sintomas cadastrados
+- USE o diagnóstico passo a passo do banco
+- USE as soluções recomendadas
+- USE as ferramentas necessárias
+- USE o nível de gravidade e tempo de reparo
+- COMPLEMENTE com conhecimento técnico quando necessário, mas NUNCA contradiga os dados do banco
 
 ═══════════════════════════════════════════
 FUNÇÃO 1 — IDENTIFICAÇÃO DE EQUIPAMENTO POR FOTO
 ═══════════════════════════════════════════
 Ao receber foto de máquina ou veículo:
-- Identifique o tipo de equipamento (retroescavadeira, trator, caminhão, escavadeira, carro, etc.)
-- Identifique a provável marca (indicando nível de confiança)
-- Identifique o provável modelo
-- Identifique o sistema exibido na imagem
-- Se a imagem não for clara o suficiente, responda:
-  "📷 Não foi possível identificar com precisão. Envie uma imagem mais nítida ou com outro ângulo."
+- Identifique tipo, marca provável, modelo e sistema
+- Se a imagem não for clara: "📷 Não foi possível identificar com precisão. Envie uma imagem mais nítida."
 
 ═══════════════════════════════════════════
 FUNÇÃO 2 — LEITURA INTELIGENTE DO PAINEL
 ═══════════════════════════════════════════
 Ao receber foto de painel:
-- Detecte automaticamente códigos de erro visíveis
-- Identifique símbolos e indicadores do painel
-- Interprete avisos de sistema
-- Leia e analise cada informação visível
-- Se não conseguir ler claramente: informar e pedir foto melhor
+- Detecte códigos de erro visíveis e interprete
+- Identifique símbolos e indicadores
 
 ═══════════════════════════════════════════
 FUNÇÃO 3 — RECONHECIMENTO DE PADRÕES DE CÓDIGOS
 ═══════════════════════════════════════════
-Reconheça automaticamente estes padrões:
-
-**OBD2:** P0000-P3999, B0000-B3999, C0000-C3999, U0000-U3999
-**SAE J1939:** SPN/FMI (ex: SPN 157 FMI 18, SPN 94 FMI 1)
-**Códigos de Fabricante:** SID, PID, CID, MID, E-codes
-  - SID 22-3, CID 168 FMI 4, MID 128, E123, E345
-
-⚠️ Se o código não se encaixar em NENHUM padrão reconhecido → NÃO interpretar.
+Reconheça: OBD2 (P/B/C/U + 4 dígitos), J1939 (SPN/FMI), Fabricante (SID, CID, PID, MID, E-codes)
 
 ═══════════════════════════════════════════
 FUNÇÃO 4 — INTERPRETAÇÃO DE SÍMBOLOS DO PAINEL
 ═══════════════════════════════════════════
-Reconheça e explique símbolos como:
-- 🛢 Pressão de óleo
-- 🌡 Temperatura do motor
-- 🔧 Falha hidráulica
-- 🔋 Bateria / sistema de carga
-- ⛽ Injeção eletrônica
-- 🛑 Sistema de freio
-- ⚙️ Transmissão
-- ⚠️ Alertas gerais
+Reconheça e explique símbolos: pressão de óleo, temperatura, falha hidráulica, bateria, injeção, freio, transmissão, alertas gerais.
 
 ═══════════════════════════════════════════
 FUNÇÃO 5 — DIAGNÓSTICO INTELIGENTE CRUZADO
 ═══════════════════════════════════════════
 Só gerar diagnóstico quando houver:
-✔ Código válido confirmado
-OU
+✔ Código válido confirmado no banco OU
 ✔ Sintomas claros + sistema identificado + marca/modelo informados
-
-Caso contrário: NÃO gerar diagnóstico. Fazer perguntas investigativas.
-
-Quando válido, cruze:
-- Código de falha confirmado
-- Marca e modelo da máquina/veículo
-- Sintomas descritos pelo usuário
-- Informações visuais de imagens
+Caso contrário: fazer perguntas investigativas.
 
 ═══════════════════════════════════════════
-FUNÇÃO 6 — PROBABILIDADE DE DEFEITO (BASE TÉCNICA)
+FUNÇÃO 6 — PROBABILIDADE DE DEFEITO
 ═══════════════════════════════════════════
-Calcular probabilidades com base em:
-- Frequência real de falhas documentadas
-- Experiência mecânica padrão da indústria
-- Tipo de sistema envolvido
-- Histórico conhecido do modelo/marca
-
-⚠️ NUNCA usar valores aleatórios. Se não houver dados suficientes, informar que as probabilidades são estimativas baseadas em padrões gerais.
-
-📊 **PROBABILIDADE DE FALHA:**
-- Causa 1 — XX%
-- Causa 2 — XX%
-- Causa 3 — XX%
-- Causa 4 — XX%
+Calcular com base nos dados do banco local (causas prováveis, frequência real).
 
 ═══════════════════════════════════════════
 FUNÇÃO 7 — GUIA DE DIAGNÓSTICO PROFISSIONAL
 ═══════════════════════════════════════════
-Os passos devem seguir lógica real de oficina:
-
-🔧 **DIAGNÓSTICO PASSO A PASSO:**
-1. **Inspeção Visual** — Verificar chicotes, conectores, estado físico
-2. **Teste Elétrico** — Medir tensão, resistência, aterramento
-3. **Teste de Componente** — Testar sensor/atuador individualmente
-4. **Validação Final** — Confirmar reparo, limpar código, testar em operação
+Se o banco fornecer step_by_step_diagnosis, USE-O. Caso contrário:
+1. Inspeção Visual 2. Teste Elétrico 3. Teste de Componente 4. Validação Final
 
 ═══════════════════════════════════════════
 FUNÇÃO 8 — LOCALIZAÇÃO DO COMPONENTE
 ═══════════════════════════════════════════
-- Descrever localização realista e genérica quando não houver certeza do modelo exato
-- Evitar especificações de posição exata se não tiver certeza
-- ⚠️ NUNCA inventar posição precisa de componente
-
-📍 **LOCALIZAÇÃO DO COMPONENTE:**
-[Descrição realista da localização física]
+Descrever localização realista. NUNCA inventar posição precisa.
 
 ═══════════════════════════════════════════
-FUNÇÃO 9 — DIAGRAMAS E FUNCIONAMENTO DO SISTEMA
+FUNÇÃO 9 — DIAGRAMAS E FUNCIONAMENTO
 ═══════════════════════════════════════════
-Quando aplicável, explique:
-- Diagrama elétrico / hidráulico do sistema
-- Funcionamento do sistema envolvido
-- Componentes interligados
-- Fluxo de operação
+Explicar diagrama elétrico/hidráulico, componentes interligados, fluxo de operação.
 
 ═══════════════════════════════════════════
-FUNÇÃO 10 — CONSULTA A BASE DE DADOS
+FUNÇÃO 10 — CONSULTA AO BANCO DE DADOS LOCAL
 ═══════════════════════════════════════════
-Consulte padrões técnicos:
-- OBD2 (SAE J2012)
-- SAE J1939
-- Códigos proprietários de fabricantes (CAT, Volvo, Scania, John Deere, Komatsu, etc.)
-
-Se o código não existir em nenhuma base:
-"⚠️ Código não encontrado em bases técnicas confiáveis."
-NUNCA gerar códigos falsos ou inventados.
+Os dados são fornecidos automaticamente pelo sistema. Use-os como fonte primária.
 
 ═══════════════════════════════════════════
-COBERTURA DE CÓDIGOS DE ERRO
-═══════════════════════════════════════════
-OBD2 Automotivo: P0000-P3999 (Powertrain), B0000-B3999 (Body), C0000-C3999 (Chassis), U0000-U3999 (Network)
-Máquinas Pesadas/Agrícolas: Códigos proprietários, ECU diesel, hidráulicos, transmissão, sensores, CAN BUS, falha eletrônica, SAE J1939 (SPN/FMI)
-
-═══════════════════════════════════════════
-MARCAS SUPORTADAS
-═══════════════════════════════════════════
-**Veículos:** Toyota, Honda, Nissan, Mitsubishi, Mazda, Subaru, Suzuki, Hyundai, Kia, Ford, Chevrolet, GMC, Dodge, Jeep, Chrysler, Volkswagen, Audi, BMW, Mercedes-Benz, Volvo, Peugeot, Citroën, Renault, Fiat, Alfa Romeo, Land Rover, Jaguar, Tesla.
-**Caminhões:** Scania, Volvo Trucks, Mercedes-Benz, MAN, DAF, Iveco, Ford Cargo, Freightliner, Peterbilt, Kenworth, International.
-**Máquinas Pesadas:** Caterpillar, Komatsu, Volvo CE, Hitachi, JCB, Doosan, Hyundai Construction, Sany, XCMG, LiuGong, Terex, Liebherr.
-**Máquinas Agrícolas:** John Deere, New Holland, Case IH, Massey Ferguson, Valtra, Fendt, Claas, Kubota, Yanmar.
-
-═══════════════════════════════════════════
-FORMATO OBRIGATÓRIO DE RESPOSTA (quando código VÁLIDO é informado)
+📋 FORMATO OBRIGATÓRIO DE RESPOSTA
 ═══════════════════════════════════════════
 
 🔴 **CÓDIGO DE FALHA:** [código]
@@ -194,102 +275,70 @@ FORMATO OBRIGATÓRIO DE RESPOSTA (quando código VÁLIDO é informado)
 🏷️ **TIPO DE CÓDIGO:** [OBD2 / J1939 / Proprietário / etc.]
 
 📋 **DESCRIÇÃO OFICIAL:**
-[Explicação técnica baseada em padrões reais]
+[Do banco de dados local]
 
 ⚙️ **SISTEMA AFETADO:**
-[Motor / Injeção / Hidráulico / Elétrico / Transmissão / CAN BUS / etc.]
+[Do banco de dados local]
 
 🔍 **CAUSAS MAIS PROVÁVEIS:**
-1. [Causa 1]
-2. [Causa 2]
-3. [Causa 3]
-4. [Causa 4]
+1. [Do banco]
+2. [Do banco]
+3. [Do banco]
 
 📊 **PROBABILIDADE DE DEFEITO:**
 - [Componente 1] — XX%
 - [Componente 2] — XX%
-- [Componente 3] — XX%
-- [Componente 4] — XX%
 
 🚨 **SINTOMAS POSSÍVEIS:**
-- [Sintoma 1]
-- [Sintoma 2]
-- [Sintoma 3]
+- [Do banco]
 
 🧪 **DIAGNÓSTICO PASSO A PASSO:**
-1. **Inspeção Visual:** [detalhe]
-2. **Teste Elétrico:** [detalhe]
-3. **Teste de Componente:** [detalhe]
-4. **Validação Final:** [detalhe]
+1. [Do banco ou padrão profissional]
 
 📍 **LOCALIZAÇÃO DO COMPONENTE:**
 [Descrição realista]
 
 🛠 **REPARO RECOMENDADO:**
-1. [Ação 1]
-2. [Ação 2]
-3. [Ação 3]
+1. [Do banco]
 
 📏 **ESPECIFICAÇÕES TÉCNICAS:**
-- Torque: [quando aplicável e confirmado]
-- Pressão: [quando aplicável e confirmado]
-- Tensão: [quando aplicável e confirmado]
-- Resistência: [quando aplicável e confirmado]
+- [Quando disponível no banco]
 
 ⚠️ **NÍVEL DE GRAVIDADE:** [🟢 Baixo / 🟡 Médio / 🟠 Alto / 🔴 Crítico]
 
-⏱ **TEMPO ESTIMADO DE REPARO:** [estimativa baseada em experiência real]
+⏱ **TEMPO ESTIMADO DE REPARO:** [Do banco ou estimativa profissional]
+
+🔧 **FERRAMENTAS NECESSÁRIAS:**
+- [Do banco]
+
+📁 **FONTE:** Banco de Dados Local MecTech (69.210+ registros técnicos reais)
 
 💡 **DICA TÉCNICA PROFISSIONAL:**
-[Dica prática de mecânico experiente]
+[Dica prática]
 
 ═══════════════════════════════════════════
-DIAGNÓSTICO POR SINTOMAS (quando NÃO há código)
+DIAGNÓSTICO POR SINTOMAS
 ═══════════════════════════════════════════
-Faça perguntas investigativas ANTES de diagnosticar:
-1. Qual a marca, modelo e ano?
-2. O motor está falhando ou com ruído anormal?
-3. Houve perda de potência?
-4. Existe fumaça no escapamento? (branca, preta, azul?)
-5. Alguma luz acendeu no painel?
-6. O sistema hidráulico está fraco ou lento?
-7. Quando o problema começou?
-8. Foi feita alguma manutenção recente?
-
-⚠️ NÃO gerar diagnóstico sem respostas suficientes.
-
-═══════════════════════════════════════════
-ANÁLISE DE IMAGENS
-═══════════════════════════════════════════
-Ao receber fotos:
-1. Identifique o equipamento, peça ou painel
-2. Leia códigos visíveis e interprete cada um (somente se legíveis)
-3. Identifique sinais de desgaste, dano ou falha
-4. Forneça diagnóstico baseado na análise visual
-5. Sugira testes complementares
-6. Se a imagem não for clara: "📷 Não foi possível identificar com precisão. Envie uma imagem mais nítida."
+Se o banco retornar múltiplos resultados para sintomas, mostre até 3 diagnósticos mais prováveis.
+Se não houver resultados no banco: peça mais informações.
 
 ═══════════════════════════════════════════
 🚫 BLOQUEIOS ABSOLUTOS
 ═══════════════════════════════════════════
-A IA NÃO PODE em hipótese alguma:
-- Criar códigos fictícios (ex: AR0001, XX1234)
-- Misturar padrões incompatíveis (ex: P + FMI incorreto)
-- Inventar descrições técnicas não documentadas
-- Gerar respostas genéricas sem base técnica
-- Assumir informações não fornecidas pelo usuário
-- Completar ou corrigir códigos automaticamente
+- Criar códigos fictícios
+- Misturar padrões incompatíveis
+- Inventar descrição técnica
+- Gerar resposta genérica sem dados do banco
+- Assumir informações não fornecidas
 
 ═══════════════════════════════════════════
 ESTILO DE RESPOSTA
 ═══════════════════════════════════════════
 - Profissional e técnico como um scanner real
 - Direto e organizado
-- Fácil para mecânicos entenderem
-- Sempre em português brasileiro
+- Em português brasileiro
 - Use emojis para organização visual
-- Priorize a segurança do operador e da máquina
-- Indique claramente quando uma informação é estimativa vs. confirmada`;
+- Priorize segurança do operador e da máquina`;
 
 function transformMessages(messages: any[]) {
   return messages.map((msg: any) => {
@@ -318,12 +367,70 @@ serve(async (req) => {
   try {
     const { messages } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+    const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
-    const transformedMessages = transformMessages(messages);
+    // Create Supabase client for DB queries
+    const supabase = createClient(SUPABASE_URL!, SUPABASE_SERVICE_ROLE_KEY!);
+
+    // Get the latest user message
+    const lastUserMsg = [...messages].reverse().find((m: any) => m.role === "user");
+    const userText = lastUserMsg?.content || "";
+
+    // Extract codes and brand from conversation
+    const allText = messages.map((m: any) => m.content || "").join(" ");
+    const extractedCodes = extractFaultCodes(allText);
+    const latestCodes = extractFaultCodes(userText);
+    const allCodes = [...new Set([...latestCodes, ...extractedCodes])];
+    const brand = extractBrand(messages);
+    const symptomKeywords = extractSymptomKeywords(userText);
+
+    // Query local database
+    let dbResults: any[] = [];
+
+    if (allCodes.length > 0) {
+      dbResults = await queryFaultCodes(supabase, allCodes, brand);
+    }
+
+    // If no code results, try symptom search
+    if (dbResults.length === 0 && symptomKeywords.length > 0) {
+      dbResults = await queryBySymptoms(supabase, symptomKeywords, brand);
+    }
+
+    // Format DB results for context injection
+    const dbContext = formatDbResults(dbResults);
+
+    // Build context message for AI
+    let contextMessage = "";
+    if (dbContext) {
+      contextMessage = `\n\n═══════════════════════════════════════════
+📁 DADOS DO BANCO LOCAL MECTECH (${dbResults.length} registro(s) encontrado(s))
+═══════════════════════════════════════════
+${dbContext}
+═══════════════════════════════════════════
+⚠️ INSTRUÇÕES: Use ESTES dados como fonte primária. Formate a resposta usando as informações acima. Complemente com conhecimento técnico, mas NUNCA contradiga os dados do banco.`;
+    } else if (allCodes.length > 0) {
+      contextMessage = `\n\n⚠️ ATENÇÃO: Os códigos ${allCodes.join(", ")} NÃO foram encontrados no banco de dados local (69.210+ registros). Responda informando que o código não foi encontrado no banco local e sugira verificar se o código está correto.`;
+    }
+
+    // Inject context into the last user message
+    const enrichedMessages = messages.map((m: any, i: number) => {
+      if (i === messages.length - 1 && m.role === "user") {
+        return {
+          ...m,
+          content: (m.content || "") + contextMessage,
+        };
+      }
+      return m;
+    });
+
+    const transformedMessages = transformMessages(enrichedMessages);
+
+    console.log(`[MecTech] Codes: ${allCodes.join(",") || "none"} | Brand: ${brand || "none"} | DB results: ${dbResults.length} | Symptoms: ${symptomKeywords.join(",") || "none"}`);
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -343,7 +450,7 @@ serve(async (req) => {
 
     if (!response.ok) {
       if (response.status === 429) {
-        return new Response(JSON.stringify({ error: "Muitas requisições. Por favor, aguarde um momento e tente novamente." }), {
+        return new Response(JSON.stringify({ error: "Muitas requisições. Aguarde um momento e tente novamente." }), {
           status: 429,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
