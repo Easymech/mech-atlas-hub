@@ -132,6 +132,11 @@ export default function Diagnostico() {
     onError: handleVoiceError,
   });
 
+  // Auto-set mode based on subscription
+  useEffect(() => {
+    setMode(isPro ? "premium" : "offline");
+  }, [isPro, setMode]);
+
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
