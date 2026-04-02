@@ -248,6 +248,25 @@ export default function Diagnostico() {
             <p className="text-muted-foreground text-sm max-w-xl mx-auto">
               Scanner digital inteligente • Diagnóstico profissional • 10 funções avançadas
             </p>
+            {/* Mode indicator */}
+            <div className="flex items-center justify-center gap-3 mt-3">
+              <Badge variant={mode === "offline" ? "secondary" : "outline"} className="text-xs">
+                📴 Offline
+              </Badge>
+              <Switch
+                checked={mode === "premium"}
+                onCheckedChange={(checked) => {
+                  if (checked && !isPro) {
+                    toast.error("Assine o plano PRO para acessar o modo Premium.");
+                    return;
+                  }
+                  setMode(checked ? "premium" : "offline");
+                }}
+              />
+              <Badge variant={mode === "premium" ? "default" : "outline"} className={`text-xs ${mode === "premium" ? "bg-gradient-to-r from-primary to-accent text-primary-foreground" : ""}`}>
+                🚀 Premium
+              </Badge>
+            </div>
           </div>
 
           {/* Input Panel - shown when no messages */}
