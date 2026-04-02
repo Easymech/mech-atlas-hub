@@ -14,7 +14,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useDiagnosis, DiagnosisMessage } from "@/hooks/useDiagnosis";
+import { useDiagnosis, DiagnosisMessage, DiagnosisMode } from "@/hooks/useDiagnosis";
 import { useVoiceSearch } from "@/hooks/useVoiceSearch";
 import { useSubscription } from "@/hooks/useSubscription";
 import { PaywallOverlay } from "@/components/PaywallOverlay";
