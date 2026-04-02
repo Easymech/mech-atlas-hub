@@ -109,8 +109,8 @@ export default function Diagnostico() {
   const [symptoms, setSymptoms] = useState("");
   const [pendingImages, setPendingImages] = useState<string[]>([]);
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const { messages, isLoading, error, sendMessage, clearMessages } = useDiagnosis();
-  const { hasAccess } = useSubscription();
+  const { messages, isLoading, error, mode, setMode, sendMessage, clearMessages } = useDiagnosis();
+  const { hasAccess, isPro } = useSubscription();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const handleOcrCodes = useCallback((codes: string[], imageUrl: string) => {
