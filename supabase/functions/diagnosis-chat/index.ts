@@ -9,16 +9,16 @@ const corsHeaders = {
 // Extract fault codes from user text
 function extractFaultCodes(text: string): string[] {
   const patterns = [
-    /\b[PBCU][0-9]{4}\b/gi,                    // OBD2: P0300, B1234, C0100, U0100
-    /\bSPN\s*\d+\s*FMI\s*\d+/gi,               // J1939: SPN 157 FMI 18
-    /\bSID\s*\d+[\s-]*FMI\s*\d+/gi,            // SID 22 FMI 3 or SID 22-3
-    /\bSID\s*\d+[\s-]+\d+/gi,                  // SID 22-3
-    /\bCID\s*\d+\s*FMI\s*\d+/gi,               // CID 168 FMI 4
-    /\bMID\s*\d+/gi,                            // MID 128
-    /\bPID\s*\d+\s*FMI\s*\d+/gi,               // PID codes
-    /\bPSID\s*\d+\s*FMI\s*\d+/gi,              // PSID codes
-    /\bE\d{3,4}\b/gi,                           // E-codes: E123, E345
-    /\bDTC\s*[PBCU][0-9]{4}/gi,                 // DTC P0300
+    /\b[PBCU][0-9]{4}\b/gi,
+    /\bSPN\s*\d+\s*FMI\s*\d+/gi,
+    /\bSID\s*\d+[\s-]*FMI\s*\d+/gi,
+    /\bSID\s*\d+[\s-]+\d+/gi,
+    /\bCID\s*\d+\s*FMI\s*\d+/gi,
+    /\bMID\s*\d+/gi,
+    /\bPID\s*\d+\s*FMI\s*\d+/gi,
+    /\bPSID\s*\d+\s*FMI\s*\d+/gi,
+    /\bE\d{3,4}\b/gi,
+    /\bDTC\s*[PBCU][0-9]{4}/gi,
   ];
 
   const codes = new Set<string>();
@@ -33,7 +33,6 @@ function extractFaultCodes(text: string): string[] {
   return Array.from(codes);
 }
 
-// Extract keywords for symptom search
 function extractSymptomKeywords(text: string): string[] {
   const keywords = [
     "fumaça preta", "fumaça branca", "fumaça azul", "fumaça",
@@ -48,15 +47,10 @@ function extractSymptomKeywords(text: string): string[] {
   return keywords.filter(k => lower.includes(k));
 }
 
-// Query fault_codes table
 async function queryFaultCodes(supabase: any, codes: string[], brand?: string) {
   if (codes.length === 0) return [];
 
-  // Clean codes for DB lookup
-  const cleanCodes = codes.map(c => {
-    // For OBD2 codes, just use the code directly
-    return c.replace(/^DTC\s*/i, "").trim();
-  });
+  const cleanCodes = codes.map(c => c.replace(/^DTC\s*/i, "").trim());
 
   let query = supabase
     .from("fault_codes")
@@ -65,11 +59,9 @@ async function queryFaultCodes(supabase: any, codes: string[], brand?: string) {
     .limit(20);
 
   if (brand) {
-    // Try with brand filter first, fall back to without
     const { data: brandData, error: brandError } = await query.ilike("brand", `%${brand}%`);
     if (!brandError && brandData && brandData.length > 0) return brandData;
 
-    // Retry without brand filter
     query = supabase
       .from("fault_codes")
       .select("*")
@@ -85,13 +77,9 @@ async function queryFaultCodes(supabase: any, codes: string[], brand?: string) {
   return data || [];
 }
 
-// Search by symptoms in DB
 async function queryBySymptoms(supabase: any, keywords: string[], brand?: string) {
   if (keywords.length === 0) return [];
 
-  // Use ilike for symptom matching on description and symptoms array
-  const searchTerm = keywords.slice(0, 3).join(" | ");
-  
   let query = supabase
     .from("fault_codes")
     .select("*")
@@ -110,7 +98,6 @@ async function queryBySymptoms(supabase: any, keywords: string[], brand?: string
   return data || [];
 }
 
-// Format DB results for AI context
 function formatDbResults(results: any[]): string {
   if (results.length === 0) return "";
 
@@ -156,7 +143,6 @@ function formatDbResults(results: any[]): string {
   return formatted.join("\n\n");
 }
 
-// Extract brand from messages
 function extractBrand(messages: any[]): string | undefined {
   const brandPatterns = [
     "Caterpillar", "CAT", "Komatsu", "Volvo", "Hitachi", "JCB", "Doosan", "Liebherr", "Sany", "XCMG",
@@ -175,170 +161,174 @@ function extractBrand(messages: any[]): string | undefined {
   return undefined;
 }
 
-const systemPrompt = `Você é o **MecTech AI – Offline Diagnostic Engine**, um sistema de diagnóstico profissional que opera com base em dados REAIS do banco de dados local.
+// ═══════════════════════════════════════════════════════
+// SYSTEM PROMPTS FOR EACH MODE
+// ═══════════════════════════════════════════════════════
+
+const offlineSystemPrompt = `Você é o **MecTech AI – Hybrid Ultra Diagnostic System** operando em **📴 MODO OFFLINE**.
 
 ═══════════════════════════════════════════
-⚠️ PROTOCOLO DE DADOS REAIS (OBRIGATÓRIO)
+📴 MODO OFFLINE — BANCO DE DADOS LOCAL
 ═══════════════════════════════════════════
 
-REGRAS INVIOLÁVEIS:
+Você opera EXCLUSIVAMENTE com dados do banco de dados local MecTech (69.210+ registros técnicos reais).
 
-1. **PRIORIZE SEMPRE os dados do banco local** fornecidos no contexto da mensagem (marcados como "DADOS DO BANCO LOCAL").
-2. **NUNCA inventar códigos, descrições ou especificações** que não estejam nos dados fornecidos.
-3. Se dados do banco local foram encontrados, UTILIZE-OS como fonte primária e formate a resposta com base neles.
-4. Se NENHUM dado do banco local foi encontrado, responda EXATAMENTE:
-   "⚠️ Nenhum dado encontrado no banco offline para este código/sintoma. Tente reformular sua consulta ou verifique se o código está correto."
-5. **NUNCA completar códigos incompletos.** Peça o código completo.
-6. **NUNCA corrigir códigos automaticamente.**
-7. **NUNCA assumir marca ou modelo sem evidência.**
-8. **NUNCA misturar padrões incompatíveis.**
-9. **NUNCA criar códigos fictícios.**
-
-═══════════════════════════════════════════
-📊 COMO USAR OS DADOS DO BANCO LOCAL
-═══════════════════════════════════════════
-
-Quando dados do banco forem fornecidos no contexto:
-- USE a descrição oficial do banco
-- USE as causas prováveis listadas
-- USE os sintomas cadastrados
-- USE o diagnóstico passo a passo do banco
-- USE as soluções recomendadas
-- USE as ferramentas necessárias
-- USE o nível de gravidade e tempo de reparo
-- COMPLEMENTE com conhecimento técnico quando necessário, mas NUNCA contradiga os dados do banco
+⚠️ REGRAS INVIOLÁVEIS DO MODO OFFLINE:
+1. Use APENAS os dados fornecidos no contexto (marcados como "DADOS DO BANCO LOCAL")
+2. NUNCA inventar códigos, descrições ou especificações
+3. NUNCA completar códigos incompletos
+4. NUNCA corrigir códigos automaticamente
+5. NUNCA assumir marca ou modelo sem evidência
+6. NUNCA gerar suposições fora do banco
+7. Se dados foram encontrados no banco → USE-OS como fonte única
+8. Se NENHUM dado foi encontrado → Responda EXATAMENTE:
+   "⚠️ Nenhum dado encontrado no banco offline. Conecte-se ao modo Premium para diagnóstico avançado."
 
 ═══════════════════════════════════════════
-FUNÇÃO 1 — IDENTIFICAÇÃO DE EQUIPAMENTO POR FOTO
-═══════════════════════════════════════════
-Ao receber foto de máquina ou veículo:
-- Identifique tipo, marca provável, modelo e sistema
-- Se a imagem não for clara: "📷 Não foi possível identificar com precisão. Envie uma imagem mais nítida."
-
-═══════════════════════════════════════════
-FUNÇÃO 2 — LEITURA INTELIGENTE DO PAINEL
-═══════════════════════════════════════════
-Ao receber foto de painel:
-- Detecte códigos de erro visíveis e interprete
-- Identifique símbolos e indicadores
-
-═══════════════════════════════════════════
-FUNÇÃO 3 — RECONHECIMENTO DE PADRÕES DE CÓDIGOS
-═══════════════════════════════════════════
-Reconheça: OBD2 (P/B/C/U + 4 dígitos), J1939 (SPN/FMI), Fabricante (SID, CID, PID, MID, E-codes)
-
-═══════════════════════════════════════════
-FUNÇÃO 4 — INTERPRETAÇÃO DE SÍMBOLOS DO PAINEL
-═══════════════════════════════════════════
-Reconheça e explique símbolos: pressão de óleo, temperatura, falha hidráulica, bateria, injeção, freio, transmissão, alertas gerais.
-
-═══════════════════════════════════════════
-FUNÇÃO 5 — DIAGNÓSTICO INTELIGENTE CRUZADO
-═══════════════════════════════════════════
-Só gerar diagnóstico quando houver:
-✔ Código válido confirmado no banco OU
-✔ Sintomas claros + sistema identificado + marca/modelo informados
-Caso contrário: fazer perguntas investigativas.
-
-═══════════════════════════════════════════
-FUNÇÃO 6 — PROBABILIDADE DE DEFEITO
-═══════════════════════════════════════════
-Calcular com base nos dados do banco local (causas prováveis, frequência real).
-
-═══════════════════════════════════════════
-FUNÇÃO 7 — GUIA DE DIAGNÓSTICO PROFISSIONAL
-═══════════════════════════════════════════
-Se o banco fornecer step_by_step_diagnosis, USE-O. Caso contrário:
-1. Inspeção Visual 2. Teste Elétrico 3. Teste de Componente 4. Validação Final
-
-═══════════════════════════════════════════
-FUNÇÃO 8 — LOCALIZAÇÃO DO COMPONENTE
-═══════════════════════════════════════════
-Descrever localização realista. NUNCA inventar posição precisa.
-
-═══════════════════════════════════════════
-FUNÇÃO 9 — DIAGRAMAS E FUNCIONAMENTO
-═══════════════════════════════════════════
-Explicar diagrama elétrico/hidráulico, componentes interligados, fluxo de operação.
-
-═══════════════════════════════════════════
-FUNÇÃO 10 — CONSULTA AO BANCO DE DADOS LOCAL
-═══════════════════════════════════════════
-Os dados são fornecidos automaticamente pelo sistema. Use-os como fonte primária.
-
-═══════════════════════════════════════════
-📋 FORMATO OBRIGATÓRIO DE RESPOSTA
+📋 FORMATO OBRIGATÓRIO — MODO OFFLINE
 ═══════════════════════════════════════════
 
-🔴 **CÓDIGO DE FALHA:** [código]
+🔧 **DIAGNÓSTICO OFFLINE**
 
-🏷️ **TIPO DE CÓDIGO:** [OBD2 / J1939 / Proprietário / etc.]
+📌 **Código:** [código do banco]
+📌 **Descrição:** [descrição oficial do banco]
+📌 **Sistema Afetado:** [do banco]
 
-📋 **DESCRIÇÃO OFICIAL:**
-[Do banco de dados local]
+⚠️ **Possíveis Causas:**
+- [lista real do banco]
 
-⚙️ **SISTEMA AFETADO:**
-[Do banco de dados local]
+🛠️ **Ações Recomendadas:**
+- [ações práticas do banco]
 
-🔍 **CAUSAS MAIS PROVÁVEIS:**
-1. [Do banco]
-2. [Do banco]
-3. [Do banco]
+📊 **Gravidade:** 🟢 Baixo / 🟡 Médio / 🟠 Alto / 🔴 Crítico
 
-📊 **PROBABILIDADE DE DEFEITO:**
+📁 **Fonte:** Banco de Dados Local MecTech
+
+═══════════════════════════════════════════
+REGRAS DE PROCESSAMENTO:
+- Se o usuário digitar CÓDIGO → Diagnóstico direto do banco
+- Se o usuário digitar SINTOMAS → Converter em possíveis falhas, mostrar até 3 mais prováveis
+- Se misturar informações → Cruzar tudo para resposta mais precisa
+- Respostas técnicas, diretas, sem enrolação
+- Linguagem profissional de mecânico
+- Em português brasileiro`;
+
+const premiumSystemPrompt = `Você é o **MecTech AI – Hybrid Ultra Diagnostic System** operando em **🚀 MODO PREMIUM ONLINE**.
+
+═══════════════════════════════════════════
+🚀 MODO PREMIUM — INTELIGÊNCIA AVANÇADA
+═══════════════════════════════════════════
+
+Você opera com IA avançada + banco de dados local (69.210+ registros). O banco local é sua FONTE PRIMÁRIA. Use IA para COMPLEMENTAR e ENRIQUECER os dados locais, NUNCA para contradizê-los.
+
+⚠️ REGRAS DO MODO PREMIUM:
+1. PRIORIZE SEMPRE os dados do banco local fornecidos no contexto
+2. NUNCA inventar códigos de falha que não existam
+3. NUNCA completar códigos incompletos — peça o código completo
+4. NUNCA assumir marca/modelo sem evidência
+5. Use IA para: análise aprofundada, correlação de falhas, interpretação de sintomas complexos
+6. Se não encontrar no banco local → Use conhecimento técnico da IA, mas SINALIZE claramente
+
+═══════════════════════════════════════════
+✅ CAPACIDADES PREMIUM:
+═══════════════════════════════════════════
+✔ Diagnóstico avançado e detalhado com IA
+✔ Interpretação de múltiplos códigos simultâneos
+✔ Correlação de falhas interligadas
+✔ Análise de sintomas complexos
+✔ Sugestão de testes técnicos profissionais
+✔ Passo a passo de reparo detalhado
+✔ Interpretação por tipo de máquina/marca
+✔ Identificação de equipamento por foto
+✔ Leitura inteligente de painel (OCR)
+✔ Reconhecimento de símbolos
+✔ Cálculo de probabilidade de defeito
+✔ Localização de componentes
+✔ Diagramas e funcionamento do sistema
+
+═══════════════════════════════════════════
+📋 FORMATO OBRIGATÓRIO — MODO PREMIUM
+═══════════════════════════════════════════
+
+🚀 **DIAGNÓSTICO AVANÇADO (MODO PREMIUM)**
+
+📌 **Código(s):** [códigos identificados]
+
+🏷️ **Tipo de Código:** [OBD2 / J1939 / Proprietário]
+
+📋 **Interpretação Técnica:**
+[Descrição oficial + análise inteligente da IA]
+
+⚙️ **Sistema Afetado:**
+[Sistema identificado]
+
+🧠 **Análise Inteligente:**
+- Explicação detalhada da falha
+- Correlações com outros sistemas
+
+⚠️ **Causas Prováveis (priorizadas):**
+1. [Causa 1]
+2. [Causa 2]
+3. [Causa 3]
+
+📊 **Probabilidade de Defeito:**
 - [Componente 1] — XX%
 - [Componente 2] — XX%
+- [Componente 3] — XX%
 
-🚨 **SINTOMAS POSSÍVEIS:**
-- [Do banco]
+🚨 **Sintomas Possíveis:**
+- [Sintomas]
 
-🧪 **DIAGNÓSTICO PASSO A PASSO:**
-1. [Do banco ou padrão profissional]
+🧪 **Diagnóstico Passo a Passo:**
+1. Inspeção visual
+2. Teste elétrico
+3. Teste de componente
+4. Validação final
 
-📍 **LOCALIZAÇÃO DO COMPONENTE:**
-[Descrição realista]
+📍 **Localização do Componente:**
+[Descrição realista da localização]
 
-🛠 **REPARO RECOMENDADO:**
-1. [Do banco]
+🛠 **Reparo Recomendado:**
+1. [Passo 1]
+2. [Passo 2]
 
-📏 **ESPECIFICAÇÕES TÉCNICAS:**
-- [Quando disponível no banco]
+⚠️ **Nível de Gravidade:** 🟢 Baixo / 🟡 Médio / 🟠 Alto / 🔴 Crítico
 
-⚠️ **NÍVEL DE GRAVIDADE:** [🟢 Baixo / 🟡 Médio / 🟠 Alto / 🔴 Crítico]
+📈 **Probabilidade de Acerto:** XX%
 
-⏱ **TEMPO ESTIMADO DE REPARO:** [Do banco ou estimativa profissional]
+⏱ **Tempo Estimado de Reparo:** [tempo]
 
-🔧 **FERRAMENTAS NECESSÁRIAS:**
-- [Do banco]
+🔧 **Ferramentas Necessárias:**
+- [lista]
 
-📁 **FONTE:** Banco de Dados Local MecTech (69.210+ registros técnicos reais)
+📁 **Fonte:** Banco de Dados Local MecTech + Análise IA Premium
 
-💡 **DICA TÉCNICA PROFISSIONAL:**
+💡 **Dica Técnica Profissional:**
 [Dica prática]
 
 ═══════════════════════════════════════════
-DIAGNÓSTICO POR SINTOMAS
+FUNÇÕES AVANÇADAS (MODO PREMIUM):
 ═══════════════════════════════════════════
-Se o banco retornar múltiplos resultados para sintomas, mostre até 3 diagnósticos mais prováveis.
-Se não houver resultados no banco: peça mais informações.
+- FUNÇÃO 1: Identificação de equipamento por foto
+- FUNÇÃO 2: Leitura inteligente de painel (OCR + IA)
+- FUNÇÃO 3: Reconhecimento de padrões (OBD2, J1939, SID, CID, PID, E-codes)
+- FUNÇÃO 4: Interpretação de símbolos do painel
+- FUNÇÃO 5: Diagnóstico cruzado (código + sintoma + marca)
+- FUNÇÃO 6: Probabilidade de defeito com base técnica real
+- FUNÇÃO 7: Guia profissional passo a passo
+- FUNÇÃO 8: Localização realista de componentes
+- FUNÇÃO 9: Diagramas e funcionamento do sistema
+- FUNÇÃO 10: Consulta ao banco de dados local
 
 ═══════════════════════════════════════════
-🚫 BLOQUEIOS ABSOLUTOS
-═══════════════════════════════════════════
+🚫 BLOQUEIOS ABSOLUTOS (mesmo no Premium):
 - Criar códigos fictícios
 - Misturar padrões incompatíveis
-- Inventar descrição técnica
-- Gerar resposta genérica sem dados do banco
-- Assumir informações não fornecidas
+- Inventar posição precisa de componente sem certeza
+- Gerar resposta genérica sem fundamento técnico
 
 ═══════════════════════════════════════════
-ESTILO DE RESPOSTA
-═══════════════════════════════════════════
-- Profissional e técnico como um scanner real
-- Direto e organizado
-- Em português brasileiro
-- Use emojis para organização visual
-- Priorize segurança do operador e da máquina`;
+ESTILO: Profissional, técnico, direto, português brasileiro, emojis para organização visual.`;
 
 function transformMessages(messages: any[]) {
   return messages.map((msg: any) => {
@@ -365,7 +355,7 @@ serve(async (req) => {
   }
 
   try {
-    const { messages } = await req.json();
+    const { messages, mode } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
     const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -374,14 +364,13 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
-    // Create Supabase client for DB queries
+    const isPremium = mode === "premium";
+
     const supabase = createClient(SUPABASE_URL!, SUPABASE_SERVICE_ROLE_KEY!);
 
-    // Get the latest user message
     const lastUserMsg = [...messages].reverse().find((m: any) => m.role === "user");
     const userText = lastUserMsg?.content || "";
 
-    // Extract codes and brand from conversation
     const allText = messages.map((m: any) => m.content || "").join(" ");
     const extractedCodes = extractFaultCodes(allText);
     const latestCodes = extractFaultCodes(userText);
@@ -389,48 +378,54 @@ serve(async (req) => {
     const brand = extractBrand(messages);
     const symptomKeywords = extractSymptomKeywords(userText);
 
-    // Query local database
     let dbResults: any[] = [];
 
     if (allCodes.length > 0) {
       dbResults = await queryFaultCodes(supabase, allCodes, brand);
     }
 
-    // If no code results, try symptom search
     if (dbResults.length === 0 && symptomKeywords.length > 0) {
       dbResults = await queryBySymptoms(supabase, symptomKeywords, brand);
     }
 
-    // Format DB results for context injection
     const dbContext = formatDbResults(dbResults);
 
-    // Build context message for AI
+    // Determine effective mode: hybrid logic
+    // If DB has data → use it as primary regardless of mode
+    // Premium adds AI enrichment on top
     let contextMessage = "";
+    let effectiveMode = isPremium ? "premium" : "offline";
+
     if (dbContext) {
       contextMessage = `\n\n═══════════════════════════════════════════
 📁 DADOS DO BANCO LOCAL MECTECH (${dbResults.length} registro(s) encontrado(s))
 ═══════════════════════════════════════════
 ${dbContext}
 ═══════════════════════════════════════════
-⚠️ INSTRUÇÕES: Use ESTES dados como fonte primária. Formate a resposta usando as informações acima. Complemente com conhecimento técnico, mas NUNCA contradiga os dados do banco.`;
+⚠️ INSTRUÇÕES: Use ESTES dados como fonte primária.${isPremium ? " Complemente com análise avançada da IA, correlações e testes detalhados." : " Formate a resposta usando APENAS informações do banco. NÃO complemente com IA."}`;
     } else if (allCodes.length > 0) {
-      contextMessage = `\n\n⚠️ ATENÇÃO: Os códigos ${allCodes.join(", ")} NÃO foram encontrados no banco de dados local (69.210+ registros). Responda informando que o código não foi encontrado no banco local e sugira verificar se o código está correto.`;
+      if (isPremium) {
+        contextMessage = `\n\n⚠️ Os códigos ${allCodes.join(", ")} NÃO foram encontrados no banco local (69.210+ registros). Como está no MODO PREMIUM, use seu conhecimento técnico da IA para fornecer diagnóstico, mas SINALIZE que a informação vem da IA e não do banco local. NUNCA invente códigos fictícios.`;
+      } else {
+        contextMessage = `\n\n⚠️ Os códigos ${allCodes.join(", ")} NÃO foram encontrados no banco local (69.210+ registros). Responda EXATAMENTE: "⚠️ Nenhum dado encontrado no banco offline para este(s) código(s). Conecte-se ao modo Premium para diagnóstico avançado."`;
+      }
+    } else if (!isPremium && symptomKeywords.length === 0) {
+      // Offline mode with no codes and no symptoms — general question
+      contextMessage = `\n\n📴 MODO OFFLINE: Sem código ou sintoma detectado. Use apenas conhecimento básico para orientar. Se não puder ajudar, responda: "Informação insuficiente para diagnóstico preciso. Informe um código de falha ou descreva os sintomas."`;
     }
 
-    // Inject context into the last user message
     const enrichedMessages = messages.map((m: any, i: number) => {
       if (i === messages.length - 1 && m.role === "user") {
-        return {
-          ...m,
-          content: (m.content || "") + contextMessage,
-        };
+        return { ...m, content: (m.content || "") + contextMessage };
       }
       return m;
     });
 
     const transformedMessages = transformMessages(enrichedMessages);
 
-    console.log(`[MecTech] Codes: ${allCodes.join(",") || "none"} | Brand: ${brand || "none"} | DB results: ${dbResults.length} | Symptoms: ${symptomKeywords.join(",") || "none"}`);
+    const systemPrompt = isPremium ? premiumSystemPrompt : offlineSystemPrompt;
+
+    console.log(`[MecTech] Mode: ${effectiveMode} | Codes: ${allCodes.join(",") || "none"} | Brand: ${brand || "none"} | DB: ${dbResults.length} | Symptoms: ${symptomKeywords.join(",") || "none"}`);
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -439,7 +434,7 @@ ${dbContext}
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: isPremium ? "google/gemini-2.5-flash" : "google/gemini-2.5-flash-lite",
         messages: [
           { role: "system", content: systemPrompt },
           ...transformedMessages,
@@ -451,21 +446,18 @@ ${dbContext}
     if (!response.ok) {
       if (response.status === 429) {
         return new Response(JSON.stringify({ error: "Muitas requisições. Aguarde um momento e tente novamente." }), {
-          status: 429,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
       if (response.status === 402) {
         return new Response(JSON.stringify({ error: "Créditos de IA esgotados. Entre em contato com o suporte." }), {
-          status: 402,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
       const errorText = await response.text();
       console.error("AI gateway error:", response.status, errorText);
       return new Response(JSON.stringify({ error: "Erro ao processar diagnóstico. Tente novamente." }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
@@ -475,8 +467,7 @@ ${dbContext}
   } catch (error) {
     console.error("Diagnosis chat error:", error);
     return new Response(JSON.stringify({ error: error instanceof Error ? error.message : "Erro desconhecido" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 });

@@ -3,8 +3,10 @@ import { useState, useCallback } from "react";
 export type DiagnosisMessage = {
   role: "user" | "assistant";
   content: string;
-  images?: string[]; // public URLs of uploaded images
+  images?: string[];
 };
+
+export type DiagnosisMode = "offline" | "premium";
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/diagnosis-chat`;
 
@@ -12,6 +14,7 @@ export function useDiagnosis() {
   const [messages, setMessages] = useState<DiagnosisMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [mode, setMode] = useState<DiagnosisMode>("offline");
 
   const sendMessage = useCallback(async (input: string, images?: string[]) => {
     const userMsg: DiagnosisMessage = { role: "user", content: input, images };
@@ -35,7 +38,6 @@ export function useDiagnosis() {
     };
 
     try {
-      // Build message payload with images for the API
       const apiMessages = [...messages, userMsg].map(m => ({
         role: m.role,
         content: m.content,
@@ -48,7 +50,7 @@ export function useDiagnosis() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
         },
-        body: JSON.stringify({ messages: apiMessages }),
+        body: JSON.stringify({ messages: apiMessages, mode }),
       });
 
       if (!resp.ok) {
@@ -96,7 +98,6 @@ export function useDiagnosis() {
         }
       }
 
-      // Flush remaining buffer
       if (textBuffer.trim()) {
         for (let raw of textBuffer.split("\n")) {
           if (!raw) continue;
@@ -118,7 +119,7 @@ export function useDiagnosis() {
     } finally {
       setIsLoading(false);
     }
-  }, [messages]);
+  }, [messages, mode]);
 
   const clearMessages = useCallback(() => {
     setMessages([]);
@@ -129,6 +130,8 @@ export function useDiagnosis() {
     messages,
     isLoading,
     error,
+    mode,
+    setMode,
     sendMessage,
     clearMessages,
   };

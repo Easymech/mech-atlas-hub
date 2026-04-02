@@ -14,7 +14,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useDiagnosis, DiagnosisMessage } from "@/hooks/useDiagnosis";
+import { useDiagnosis, DiagnosisMessage, DiagnosisMode } from "@/hooks/useDiagnosis";
 import { useVoiceSearch } from "@/hooks/useVoiceSearch";
 import { useSubscription } from "@/hooks/useSubscription";
 import { PaywallOverlay } from "@/components/PaywallOverlay";
@@ -23,6 +23,7 @@ import { OcrScanner } from "@/components/diagnostico/OcrScanner";
 import { jsPDF } from "jspdf";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
+import { Switch } from "@/components/ui/switch";
 import {
   Send,
   Loader2,
@@ -108,8 +109,8 @@ export default function Diagnostico() {
   const [symptoms, setSymptoms] = useState("");
   const [pendingImages, setPendingImages] = useState<string[]>([]);
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const { messages, isLoading, error, sendMessage, clearMessages } = useDiagnosis();
-  const { hasAccess } = useSubscription();
+  const { messages, isLoading, error, mode, setMode, sendMessage, clearMessages } = useDiagnosis();
+  const { hasAccess, isPro } = useSubscription();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const handleOcrCodes = useCallback((codes: string[], imageUrl: string) => {
@@ -130,6 +131,11 @@ export default function Diagnostico() {
     onResult: handleVoiceResult,
     onError: handleVoiceError,
   });
+
+  // Auto-set mode based on subscription
+  useEffect(() => {
+    setMode(isPro ? "premium" : "offline");
+  }, [isPro, setMode]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -242,6 +248,25 @@ export default function Diagnostico() {
             <p className="text-muted-foreground text-sm max-w-xl mx-auto">
               Scanner digital inteligente • Diagnóstico profissional • 10 funções avançadas
             </p>
+            {/* Mode indicator */}
+            <div className="flex items-center justify-center gap-3 mt-3">
+              <Badge variant={mode === "offline" ? "secondary" : "outline"} className="text-xs">
+                📴 Offline
+              </Badge>
+              <Switch
+                checked={mode === "premium"}
+                onCheckedChange={(checked) => {
+                  if (checked && !isPro) {
+                    toast.error("Assine o plano PRO para acessar o modo Premium.");
+                    return;
+                  }
+                  setMode(checked ? "premium" : "offline");
+                }}
+              />
+              <Badge variant={mode === "premium" ? "default" : "outline"} className={`text-xs ${mode === "premium" ? "bg-gradient-to-r from-primary to-accent text-primary-foreground" : ""}`}>
+                🚀 Premium
+              </Badge>
+            </div>
           </div>
 
           {/* Input Panel - shown when no messages */}
@@ -374,7 +399,7 @@ export default function Diagnostico() {
                       </div>
                       <div className="bg-muted rounded-xl px-4 py-3 border border-border">
                         <p className="text-sm text-muted-foreground flex items-center gap-2">
-                          <span className="animate-pulse">🔍</span> Processando diagnóstico avançado...
+                          <span className="animate-pulse">{mode === "premium" ? "🚀" : "🔍"}</span> {mode === "premium" ? "Processando diagnóstico avançado (Premium)..." : "Consultando banco de dados local..."}
                         </p>
                       </div>
                     </div>
