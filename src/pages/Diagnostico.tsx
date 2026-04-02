@@ -399,7 +399,7 @@ export default function Diagnostico() {
                       </div>
                       <div className="bg-muted rounded-xl px-4 py-3 border border-border">
                         <p className="text-sm text-muted-foreground flex items-center gap-2">
-                          <span className="animate-pulse">🔍</span> Processando diagnóstico avançado...
+                          <span className="animate-pulse">{mode === "premium" ? "🚀" : "🔍"}</span> {mode === "premium" ? "Processando diagnóstico avançado (Premium)..." : "Consultando banco de dados local..."}
                         </p>
                       </div>
                     </div>
