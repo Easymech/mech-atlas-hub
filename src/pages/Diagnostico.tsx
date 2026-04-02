@@ -24,7 +24,6 @@ import { jsPDF } from "jspdf";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import { Switch } from "@/components/ui/switch";
-import ReactMarkdown from "react-markdown";
 import {
   Send,
   Loader2,
