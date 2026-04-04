@@ -33,6 +33,17 @@ function extractFaultCodes(text: string): string[] {
   return Array.from(codes);
 }
 
+// Detect code-like patterns that don't match known standards
+function detectUnrecognizedCodes(text: string): string[] {
+  const codelike = /\b[A-Z]{1,4}[0-9]{3,5}\b/gi;
+  const matches = text.match(codelike) || [];
+  const knownCodes = extractFaultCodes(text);
+  const knownUpper = new Set(knownCodes.map(c => c.toUpperCase()));
+  return matches
+    .map(m => m.toUpperCase())
+    .filter(m => !knownUpper.has(m));
+}
+
 function extractSymptomKeywords(text: string): string[] {
   const keywords = [
     "fumaça preta", "fumaça branca", "fumaça azul", "fumaça",
