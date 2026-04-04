@@ -33,6 +33,17 @@ function extractFaultCodes(text: string): string[] {
   return Array.from(codes);
 }
 
+// Detect code-like patterns that don't match known standards
+function detectUnrecognizedCodes(text: string): string[] {
+  const codelike = /\b[A-Z]{1,4}[0-9]{3,5}\b/gi;
+  const matches = text.match(codelike) || [];
+  const knownCodes = extractFaultCodes(text);
+  const knownUpper = new Set(knownCodes.map(c => c.toUpperCase()));
+  return matches
+    .map(m => m.toUpperCase())
+    .filter(m => !knownUpper.has(m));
+}
+
 function extractSymptomKeywords(text: string): string[] {
   const keywords = [
     "fumaça preta", "fumaça branca", "fumaça azul", "fumaça",
@@ -377,11 +388,17 @@ serve(async (req) => {
     const allCodes = [...new Set([...latestCodes, ...extractedCodes])];
     const brand = extractBrand(messages);
     const symptomKeywords = extractSymptomKeywords(userText);
+    const unrecognizedCodes = detectUnrecognizedCodes(userText);
 
     let dbResults: any[] = [];
 
     if (allCodes.length > 0) {
       dbResults = await queryFaultCodes(supabase, allCodes, brand);
+    }
+
+    // Also try searching unrecognized codes in DB
+    if (dbResults.length === 0 && unrecognizedCodes.length > 0) {
+      dbResults = await queryFaultCodes(supabase, unrecognizedCodes, brand);
     }
 
     if (dbResults.length === 0 && symptomKeywords.length > 0) {
@@ -391,10 +408,10 @@ serve(async (req) => {
     const dbContext = formatDbResults(dbResults);
 
     // Determine effective mode: hybrid logic
-    // If DB has data → use it as primary regardless of mode
-    // Premium adds AI enrichment on top
     let contextMessage = "";
     let effectiveMode = isPremium ? "premium" : "offline";
+
+    const allDetectedCodes = [...new Set([...allCodes, ...unrecognizedCodes])];
 
     if (dbContext) {
       contextMessage = `\n\n═══════════════════════════════════════════
@@ -403,15 +420,14 @@ serve(async (req) => {
 ${dbContext}
 ═══════════════════════════════════════════
 ⚠️ INSTRUÇÕES: Use ESTES dados como fonte primária.${isPremium ? " Complemente com análise avançada da IA, correlações e testes detalhados." : " Formate a resposta usando APENAS informações do banco. NÃO complemente com IA."}`;
-    } else if (allCodes.length > 0) {
+    } else if (allDetectedCodes.length > 0) {
       if (isPremium) {
-        contextMessage = `\n\n⚠️ Os códigos ${allCodes.join(", ")} NÃO foram encontrados no banco local (69.210+ registros). Como está no MODO PREMIUM, use seu conhecimento técnico da IA para fornecer diagnóstico, mas SINALIZE que a informação vem da IA e não do banco local. NUNCA invente códigos fictícios.`;
+        contextMessage = `\n\n⚠️ Os códigos ${allDetectedCodes.join(", ")} NÃO foram encontrados no banco local (69.210+ registros) e NÃO correspondem a nenhum padrão técnico conhecido (OBD2, J1939, SID, CID, etc.). Como está no MODO PREMIUM, informe que o código não é reconhecido como padrão técnico válido. NUNCA invente diagnósticos para códigos desconhecidos.`;
       } else {
-        contextMessage = `\n\n⚠️ Os códigos ${allCodes.join(", ")} NÃO foram encontrados no banco local (69.210+ registros). Responda EXATAMENTE: "⚠️ Nenhum dado encontrado no banco offline para este(s) código(s). Conecte-se ao modo Premium para diagnóstico avançado."`;
+        contextMessage = `\n\n⚠️ ATENÇÃO CRÍTICA: Os códigos "${allDetectedCodes.join(", ")}" NÃO foram encontrados no banco local (69.210+ registros) e NÃO correspondem a nenhum padrão técnico conhecido. Responda EXATAMENTE e APENAS com esta mensagem, sem adicionar NADA mais:\n\n"⚠️ Código não encontrado em bases técnicas confiáveis.\n\nO código ${allDetectedCodes.join(", ")} não corresponde a nenhum padrão técnico conhecido (OBD2, J1939, SID, CID, MID, PID) e não foi localizado no banco de dados local MecTech (69.210+ registros).\n\n📴 Conecte-se ao modo Premium para diagnóstico avançado.\n\n📁 Fonte: Banco de Dados Local MecTech"`;
       }
     } else if (!isPremium && symptomKeywords.length === 0) {
-      // Offline mode with no codes and no symptoms — general question
-      contextMessage = `\n\n📴 MODO OFFLINE: Sem código ou sintoma detectado. Use apenas conhecimento básico para orientar. Se não puder ajudar, responda: "Informação insuficiente para diagnóstico preciso. Informe um código de falha ou descreva os sintomas."`;
+      contextMessage = `\n\n📴 MODO OFFLINE: Sem código ou sintoma detectado. Se o usuário mencionou algum código que não foi reconhecido, responda que não foi encontrado. Use apenas conhecimento básico para orientar. Se não puder ajudar, responda: "Informação insuficiente para diagnóstico preciso. Informe um código de falha ou descreva os sintomas."`;
     }
 
     const enrichedMessages = messages.map((m: any, i: number) => {
