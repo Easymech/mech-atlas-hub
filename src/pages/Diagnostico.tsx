@@ -56,6 +56,9 @@ const brands = [
   "Toyota", "Honda", "Volkswagen", "Ford", "Chevrolet", "Hyundai", "Fiat", "Renault", "BMW", "Audi",
 ];
 
+const currentYear = new Date().getFullYear();
+const years = Array.from({ length: 40 }, (_, i) => String(currentYear - i));
+
 const quickPrompts = [
   { icon: Zap, label: "Elétrico", prompt: "A máquina não está ligando. Preciso diagnosticar um problema no sistema elétrico." },
   { icon: Droplets, label: "Hidráulico", prompt: "Os movimentos estão lentos e fracos. Parece problema hidráulico." },
