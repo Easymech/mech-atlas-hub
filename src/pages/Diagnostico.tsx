@@ -56,6 +56,9 @@ const brands = [
   "Toyota", "Honda", "Volkswagen", "Ford", "Chevrolet", "Hyundai", "Fiat", "Renault", "BMW", "Audi",
 ];
 
+const currentYear = new Date().getFullYear();
+const years = Array.from({ length: 40 }, (_, i) => String(currentYear - i));
+
 const quickPrompts = [
   { icon: Zap, label: "Elétrico", prompt: "A máquina não está ligando. Preciso diagnosticar um problema no sistema elétrico." },
   { icon: Droplets, label: "Hidráulico", prompt: "Os movimentos estão lentos e fracos. Parece problema hidráulico." },
@@ -106,6 +109,8 @@ export default function Diagnostico() {
   const [input, setInput] = useState("");
   const [faultCode, setFaultCode] = useState("");
   const [selectedBrand, setSelectedBrand] = useState("");
+  const [selectedModel, setSelectedModel] = useState("");
+  const [selectedYear, setSelectedYear] = useState("");
   const [symptoms, setSymptoms] = useState("");
   const [pendingImages, setPendingImages] = useState<string[]>([]);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -193,6 +198,12 @@ export default function Diagnostico() {
     if (selectedBrand) {
       parts.push(`Marca: ${selectedBrand}`);
     }
+    if (selectedModel.trim()) {
+      parts.push(`Modelo: ${selectedModel.trim()}`);
+    }
+    if (selectedYear) {
+      parts.push(`Ano: ${selectedYear}`);
+    }
     if (symptoms.trim()) {
       parts.push(`Sintomas: ${symptoms.trim()}`);
     }
@@ -212,6 +223,8 @@ export default function Diagnostico() {
     setInput("");
     setFaultCode("");
     setSymptoms("");
+    setSelectedModel("");
+    setSelectedYear("");
     setPendingImages([]);
   };
 
@@ -225,6 +238,8 @@ export default function Diagnostico() {
     if (isLoading) return;
     const parts: string[] = [prompt];
     if (selectedBrand) parts.unshift(`Marca: ${selectedBrand}`);
+    if (selectedModel.trim()) parts.unshift(`Modelo: ${selectedModel.trim()}`);
+    if (selectedYear) parts.unshift(`Ano: ${selectedYear}`);
     sendMessage(parts.join("\n\n"));
   };
 
@@ -299,6 +314,37 @@ export default function Diagnostico() {
                       <SelectContent>
                         {brands.map((b) => (
                           <SelectItem key={b} value={b}>{b}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                {/* Row 2: Model + Year */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
+                      <Cog className="w-3.5 h-3.5 inline mr-1" />
+                      Modelo
+                    </label>
+                    <Input
+                      value={selectedModel}
+                      onChange={(e) => setSelectedModel(e.target.value)}
+                      placeholder="Ex: EC210D, 320GC, FH 540..."
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
+                      <Gauge className="w-3.5 h-3.5 inline mr-1" />
+                      Ano
+                    </label>
+                    <Select value={selectedYear} onValueChange={setSelectedYear}>
+                      <SelectTrigger className="h-10">
+                        <SelectValue placeholder="Selecione o ano" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {years.map((y) => (
+                          <SelectItem key={y} value={y}>{y}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
