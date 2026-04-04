@@ -318,6 +318,37 @@ export default function Diagnostico() {
                   </div>
                 </div>
 
+                {/* Row 2: Model + Year */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
+                      <Cog className="w-3.5 h-3.5 inline mr-1" />
+                      Modelo
+                    </label>
+                    <Input
+                      value={selectedModel}
+                      onChange={(e) => setSelectedModel(e.target.value)}
+                      placeholder="Ex: EC210D, 320GC, FH 540..."
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
+                      <Gauge className="w-3.5 h-3.5 inline mr-1" />
+                      Ano
+                    </label>
+                    <Select value={selectedYear} onValueChange={setSelectedYear}>
+                      <SelectTrigger className="h-10">
+                        <SelectValue placeholder="Selecione o ano" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {years.map((y) => (
+                          <SelectItem key={y} value={y}>{y}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
                 {/* Row 2: Symptoms */}
                 <div>
                   <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
