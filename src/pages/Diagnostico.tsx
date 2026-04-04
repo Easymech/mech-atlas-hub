@@ -109,6 +109,8 @@ export default function Diagnostico() {
   const [input, setInput] = useState("");
   const [faultCode, setFaultCode] = useState("");
   const [selectedBrand, setSelectedBrand] = useState("");
+  const [selectedModel, setSelectedModel] = useState("");
+  const [selectedYear, setSelectedYear] = useState("");
   const [symptoms, setSymptoms] = useState("");
   const [pendingImages, setPendingImages] = useState<string[]>([]);
   const [showAdvanced, setShowAdvanced] = useState(false);
