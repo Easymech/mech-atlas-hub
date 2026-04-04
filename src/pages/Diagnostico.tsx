@@ -238,6 +238,8 @@ export default function Diagnostico() {
     if (isLoading) return;
     const parts: string[] = [prompt];
     if (selectedBrand) parts.unshift(`Marca: ${selectedBrand}`);
+    if (selectedModel.trim()) parts.unshift(`Modelo: ${selectedModel.trim()}`);
+    if (selectedYear) parts.unshift(`Ano: ${selectedYear}`);
     sendMessage(parts.join("\n\n"));
   };
 
