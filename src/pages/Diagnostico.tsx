@@ -198,6 +198,12 @@ export default function Diagnostico() {
     if (selectedBrand) {
       parts.push(`Marca: ${selectedBrand}`);
     }
+    if (selectedModel.trim()) {
+      parts.push(`Modelo: ${selectedModel.trim()}`);
+    }
+    if (selectedYear) {
+      parts.push(`Ano: ${selectedYear}`);
+    }
     if (symptoms.trim()) {
       parts.push(`Sintomas: ${symptoms.trim()}`);
     }
