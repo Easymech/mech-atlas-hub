@@ -20,6 +20,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { PaywallOverlay } from "@/components/PaywallOverlay";
 import { ImageUpload } from "@/components/diagnostico/ImageUpload";
 import { OcrScanner } from "@/components/diagnostico/OcrScanner";
+import { GuidedMaintenance } from "@/components/diagnostico/GuidedMaintenance";
 import { jsPDF } from "jspdf";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
@@ -551,6 +552,9 @@ export default function Diagnostico() {
               )}
             </CardContent>
           </Card>
+
+          {/* Guided Maintenance Checklist */}
+          {messages.length > 0 && <GuidedMaintenance messages={messages} />}
 
           {/* Capabilities */}
           <div className="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2">
