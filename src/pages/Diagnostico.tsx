@@ -155,6 +155,43 @@ export default function Diagnostico() {
     }
   }, [messages]);
 
+  // Auto-save completed diagnostic to history
+  useEffect(() => {
+    if (!user || isLoading || messages.length < 2) return;
+    const lastIdx = messages.length - 1;
+    if (lastIdx <= lastSavedIndex.current) return;
+    const last = messages[lastIdx];
+    if (last.role !== "assistant" || !last.content?.trim()) return;
+
+    // Find the user message that triggered this response
+    const userMsg = [...messages].slice(0, lastIdx).reverse().find(m => m.role === "user");
+    const ctx = lastContext.current;
+    const codeMatch = (userMsg?.content || "").match(/\b([A-Z]{1,4}\s?\d{3,5}(?:[-\s]\d+)?)\b/);
+    const detected = Array.from(new Set([
+      ...(ctx.faultCode ? [ctx.faultCode] : []),
+      ...(codeMatch ? [codeMatch[1].replace(/\s+/g, " ").trim()] : []),
+    ]));
+    const title = ctx.faultCode
+      ? `${ctx.faultCode}${ctx.brand ? ` · ${ctx.brand}` : ""}`
+      : (userMsg?.content || "Diagnóstico").slice(0, 80);
+
+    lastSavedIndex.current = lastIdx;
+    saveDiagnostic.mutate({
+      brand: ctx.brand || null,
+      model: ctx.model || null,
+      year: ctx.year || null,
+      fault_code: ctx.faultCode || (detected[0] ?? null),
+      symptoms: ctx.symptoms || null,
+      detected_codes: detected.length ? detected : null,
+      mode,
+      title,
+      content: last.content,
+      severity: null,
+    }, {
+      onError: (e: any) => console.error("Save diagnostic error:", e),
+    });
+  }, [messages, isLoading, user, mode, saveDiagnostic]);
+
   const exportToPDF = useCallback(() => {
     const pdf = new jsPDF();
     const pageWidth = pdf.internal.pageSize.getWidth();
