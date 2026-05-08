@@ -263,6 +263,13 @@ export default function Diagnostico() {
   const handleAnalyze = () => {
     const prompt = buildAnalysisPrompt();
     if (!prompt && pendingImages.length === 0) return;
+    lastContext.current = {
+      brand: selectedBrand || undefined,
+      model: selectedModel.trim() || undefined,
+      year: selectedYear || undefined,
+      faultCode: faultCode.trim() || undefined,
+      symptoms: symptoms.trim() || undefined,
+    };
     sendMessage(prompt || "Analise esta(s) imagem(ns).", pendingImages.length > 0 ? pendingImages : undefined);
     setInput("");
     setFaultCode("");
