@@ -287,6 +287,12 @@ export default function Diagnostico() {
 
   const handleQuickPrompt = (prompt: string) => {
     if (isLoading) return;
+    lastContext.current = {
+      brand: selectedBrand || undefined,
+      model: selectedModel.trim() || undefined,
+      year: selectedYear || undefined,
+      symptoms: prompt,
+    };
     const parts: string[] = [prompt];
     if (selectedBrand) parts.unshift(`Marca: ${selectedBrand}`);
     if (selectedModel.trim()) parts.unshift(`Modelo: ${selectedModel.trim()}`);
