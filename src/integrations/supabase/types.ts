@@ -104,6 +104,57 @@ export type Database = {
         }
         Relationships: []
       }
+      diagnostics: {
+        Row: {
+          brand: string | null
+          content: string
+          created_at: string
+          detected_codes: string[] | null
+          fault_code: string | null
+          id: string
+          mode: string
+          model: string | null
+          severity: string | null
+          symptoms: string | null
+          title: string
+          updated_at: string
+          user_id: string
+          year: string | null
+        }
+        Insert: {
+          brand?: string | null
+          content: string
+          created_at?: string
+          detected_codes?: string[] | null
+          fault_code?: string | null
+          id?: string
+          mode?: string
+          model?: string | null
+          severity?: string | null
+          symptoms?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+          year?: string | null
+        }
+        Update: {
+          brand?: string | null
+          content?: string
+          created_at?: string
+          detected_codes?: string[] | null
+          fault_code?: string | null
+          id?: string
+          mode?: string
+          model?: string | null
+          severity?: string | null
+          symptoms?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+          year?: string | null
+        }
+        Relationships: []
+      }
       fault_codes: {
         Row: {
           brand: string | null
