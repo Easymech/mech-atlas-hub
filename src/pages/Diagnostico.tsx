@@ -119,6 +119,10 @@ export default function Diagnostico() {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const { messages, isLoading, error, mode, setMode, sendMessage, clearMessages } = useDiagnosis();
   const { hasAccess, isPro } = useSubscription();
+  const { user } = useAuth();
+  const saveDiagnostic = useSaveDiagnostic();
+  const lastSavedIndex = useRef<number>(-1);
+  const lastContext = useRef<{ brand?: string; model?: string; year?: string; faultCode?: string; symptoms?: string }>({});
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const handleOcrCodes = useCallback((codes: string[], imageUrl: string) => {
