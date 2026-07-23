@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "sdk_version": "0.24.0",
+  "path": "/functions/v1/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://efqbkkcvfiltzijprmgj.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "mectech-mcp",
+      "version": "0.1.0",
+      "title": "MecTech AI Diagnostic"
+    },
+    "tools": [
+      {
+        "name": "search_fault_codes",
+        "title": "Buscar códigos de falha",
+        "description": "Busca códigos de falha no banco MecTech (69k+ registros). Aceita códigos parciais (P0300, SPN 100, SID 22-3) ou palavras-chave, com filtros opcionais de marca e sistema.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Código, trecho de código ou palavra-chave a buscar."
+            },
+            "brand": {
+              "type": "string",
+              "description": "Marca (ex: Volvo, Caterpillar)."
+            },
+            "system": {
+              "type": "string",
+              "description": "Sistema (ex: Motor, Hidráulico)."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Máximo de resultados (padrão 20)."
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_fault_code_details",
+        "title": "Detalhes do código de falha",
+        "description": "Retorna diagnóstico técnico completo de um código de falha (causas, sintomas, soluções, passo a passo, ferramentas) do banco MecTech.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Código exato (ex: P0300, SPN 100 FMI 1, SID 22-3)."
+            },
+            "brand": {
+              "type": "string",
+              "description": "Marca para filtrar."
+            }
+          },
+          "required": [
+            "code"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_my_diagnostics",
+        "title": "Meu histórico de diagnósticos",
+        "description": "Lista os diagnósticos salvos do usuário autenticado (mais recentes primeiro).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Máximo de itens (padrão 20)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
