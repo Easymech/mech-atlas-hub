@@ -161,6 +161,7 @@ export type Database = {
           code: string
           code_type: string | null
           created_at: string
+          data_source: string
           description: string
           id: string
           impact: string | null
@@ -184,6 +185,7 @@ export type Database = {
           code: string
           code_type?: string | null
           created_at?: string
+          data_source?: string
           description: string
           id?: string
           impact?: string | null
@@ -207,6 +209,7 @@ export type Database = {
           code?: string
           code_type?: string | null
           created_at?: string
+          data_source?: string
           description?: string
           id?: string
           impact?: string | null

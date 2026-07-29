@@ -21,6 +21,7 @@ export interface FaultCode {
   tools_needed: string[] | null;
   impact: string | null;
   repair_time: string | null;
+  data_source: "sae_generic" | "manufacturer_verified" | null;
 }
 
 interface FaultCodeFilters {

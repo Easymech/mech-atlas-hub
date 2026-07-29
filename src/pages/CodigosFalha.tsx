@@ -31,6 +31,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { PaywallOverlay } from "@/components/PaywallOverlay";
 import { SearchSuggestions } from "@/components/fault-codes/SearchSuggestions";
 import { RelatedCodes } from "@/components/fault-codes/RelatedCodes";
+import { DataSourceBadge, DataSourceDisclaimer } from "@/components/fault-codes/DataSourceBadge";
 import { toast } from "sonner";
 import {
   Search,
@@ -304,13 +305,16 @@ export default function CodigosFalha() {
               </div>
             ) : faultCodes && faultCodes.length > 0 ? (
               <>
-                <p className="text-muted-foreground mb-6">
-                  Mostrando {faultCodes.length} de{" "}
-                  <span className="font-semibold text-foreground">
-                    {totalCount !== undefined ? totalCount.toLocaleString("pt-BR") : "..."}
-                  </span>{" "}
-                  resultado{totalCount !== 1 ? "s" : ""}
-                </p>
+                <div className="mb-6 space-y-4">
+                  <DataSourceDisclaimer />
+                  <p className="text-muted-foreground">
+                    Mostrando {faultCodes.length} de{" "}
+                    <span className="font-semibold text-foreground">
+                      {totalCount !== undefined ? totalCount.toLocaleString("pt-BR") : "..."}
+                    </span>{" "}
+                    resultado{totalCount !== 1 ? "s" : ""}
+                  </p>
+                </div>
 
                 <Accordion type="single" collapsible className="space-y-4">
                   {faultCodes.map((fault) => (
@@ -334,6 +338,7 @@ export default function CodigosFalha() {
                               {fault.description}
                             </p>
                             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-muted-foreground">
+                              <DataSourceBadge source={fault.data_source} />
                               {fault.brand && (
                                 <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
                                   {fault.brand}
