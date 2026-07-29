@@ -338,6 +338,7 @@ export default function CodigosFalha() {
                               {fault.description}
                             </p>
                             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-muted-foreground">
+                              <DataSourceBadge source={fault.data_source} />
                               {fault.brand && (
                                 <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
                                   {fault.brand}
