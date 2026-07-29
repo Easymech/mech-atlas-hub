@@ -305,13 +305,16 @@ export default function CodigosFalha() {
               </div>
             ) : faultCodes && faultCodes.length > 0 ? (
               <>
-                <p className="text-muted-foreground mb-6">
-                  Mostrando {faultCodes.length} de{" "}
-                  <span className="font-semibold text-foreground">
-                    {totalCount !== undefined ? totalCount.toLocaleString("pt-BR") : "..."}
-                  </span>{" "}
-                  resultado{totalCount !== 1 ? "s" : ""}
-                </p>
+                <div className="mb-6 space-y-4">
+                  <DataSourceDisclaimer />
+                  <p className="text-muted-foreground">
+                    Mostrando {faultCodes.length} de{" "}
+                    <span className="font-semibold text-foreground">
+                      {totalCount !== undefined ? totalCount.toLocaleString("pt-BR") : "..."}
+                    </span>{" "}
+                    resultado{totalCount !== 1 ? "s" : ""}
+                  </p>
+                </div>
 
                 <Accordion type="single" collapsible className="space-y-4">
                   {faultCodes.map((fault) => (
