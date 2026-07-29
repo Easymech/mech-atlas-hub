@@ -68,11 +68,17 @@ export function OcrScanner({ onCodesFound, disabled }: OcrScannerProps) {
         return;
       }
 
-      const { data: urlData } = supabase.storage
+      const { data: signed, error: signErr } = await supabase.storage
         .from("diagnostic-images")
-        .getPublicUrl(path);
+        .createSignedUrl(path, 60 * 60 * 24 * 7);
 
-      const imageUrl = urlData.publicUrl;
+      if (signErr || !signed?.signedUrl) {
+        toast.error("Erro ao gerar URL da imagem");
+        console.error("Signed URL error:", signErr);
+        return;
+      }
+
+      const imageUrl = signed.signedUrl;
       setPreviewUrl(imageUrl);
       setIsUploading(false);
       setIsScanning(true);

@@ -36,11 +36,18 @@ export function ImageUpload({ images, onImagesChange, disabled }: ImageUploadPro
       return null;
     }
 
-    const { data: urlData } = supabase.storage
+    // Bucket is private — issue a signed URL (7 days) so it works in chat history
+    const { data: signed, error: signErr } = await supabase.storage
       .from("diagnostic-images")
-      .getPublicUrl(path);
+      .createSignedUrl(path, 60 * 60 * 24 * 7);
 
-    return urlData.publicUrl;
+    if (signErr || !signed?.signedUrl) {
+      console.error("Signed URL error:", signErr);
+      toast.error("Erro ao gerar URL da imagem");
+      return null;
+    }
+
+    return signed.signedUrl;
   }, []);
 
   const handleFiles = useCallback(async (files: FileList | null) => {
