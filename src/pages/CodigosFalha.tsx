@@ -50,7 +50,6 @@ import {
   TestTube,
   Mic,
   MicOff,
-  Truck,
 } from "lucide-react";
 
 const systemOptions = [
@@ -66,10 +65,6 @@ const systemOptions = [
   { value: "sensores", label: "Sensores", icon: Cpu },
 ];
 
-const brandOptions = [
-  "Volvo", "Caterpillar", "Komatsu", "John Deere", "New Holland",
-  "Case", "JCB", "Hitachi", "Hyundai", "Doosan",
-];
 
 const getSeverityBadge = (severity: string) => {
   switch (severity) {
@@ -107,7 +102,6 @@ const getSeverityBadge = (severity: string) => {
 export default function CodigosFalha() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSystem, setSelectedSystem] = useState<string>("");
-  const [selectedBrand, setSelectedBrand] = useState<string>("");
   const [selectedCodeType, setSelectedCodeType] = useState<string>("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -116,7 +110,6 @@ export default function CodigosFalha() {
   const filterParams = {
     query: searchQuery || undefined,
     system: selectedSystem || undefined,
-    brand: selectedBrand || undefined,
     codeType: selectedCodeType || undefined,
   };
 
@@ -236,7 +229,6 @@ export default function CodigosFalha() {
                   const code = codes[0] || "";
                   setSearchQuery(code);
                   setSelectedSystem("");
-                  setSelectedBrand("");
                   setSelectedCodeType("");
                   setShowSuggestions(false);
                   toast.success(`Código "${code}" inserido na busca`);
@@ -260,20 +252,6 @@ export default function CodigosFalha() {
                           <option.icon className="w-4 h-4" />
                           {option.label}
                         </span>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select value={selectedBrand || "all"} onValueChange={(v) => setSelectedBrand(v === "all" ? "" : v)}>
-                  <SelectTrigger className="h-11 w-full sm:w-auto sm:min-w-[160px]">
-                    <Truck className="w-4 h-4 mr-1.5 text-muted-foreground flex-shrink-0" />
-                    <SelectValue placeholder="Marca" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todas as marcas</SelectItem>
-                    {brandOptions.map((brand) => (
-                      <SelectItem key={brand} value={brand}>
-                        {brand}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -493,12 +471,12 @@ export default function CodigosFalha() {
               <div className="text-center py-20">
                 <AlertTriangle className="w-16 h-16 mx-auto text-muted-foreground/30 mb-4" />
                 <h3 className="text-xl font-semibold text-foreground mb-2">
-                   {searchQuery || selectedSystem || selectedBrand || selectedCodeType
+                   {searchQuery || selectedSystem || selectedCodeType
                     ? "Nenhum código encontrado"
                     : "Busque um código de erro"}
                 </h3>
                 <p className="text-muted-foreground">
-                  {searchQuery || selectedSystem || selectedBrand || selectedCodeType
+                  {searchQuery || selectedSystem || selectedCodeType
                     ? "Tente ajustar os filtros ou buscar por outro código."
                     : "Digite o código de erro para encontrar informações técnicas detalhadas."}
                 </p>

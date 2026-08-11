@@ -485,7 +485,14 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      fault_code_stats: {
+        Row: {
+          code_types: number | null
+          systems: number | null
+          total: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never

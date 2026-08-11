@@ -20,7 +20,7 @@ import {
 
 interface Stats {
   total: number;
-  brands: number;
+  codeTypes: number;
   systems: number;
 }
 
@@ -36,15 +36,13 @@ export function ScannerDashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { history } = useSearchHistory();
-  const [stats, setStats] = useState<Stats>({ total: 0, brands: 0, systems: 0 });
+  const [stats, setStats] = useState<Stats>({ total: 0, codeTypes: 0, systems: 0 });
   const [recentCodes, setRecentCodes] = useState<RecentCode[]>([]);
 
   useEffect(() => {
     (async () => {
-      const [{ count }, brandsRes, systemsRes, latest] = await Promise.all([
-        supabase.from("fault_codes").select("*", { count: "exact", head: true }),
-        supabase.from("fault_codes").select("brand").not("brand", "is", null).limit(1000),
-        supabase.from("fault_codes").select("system").limit(1000),
+      const [statsRes, latest] = await Promise.all([
+        supabase.from("fault_code_stats").select("total, code_types, systems").maybeSingle(),
         supabase
           .from("fault_codes")
           .select("id, code, description, brand, severity")
@@ -52,9 +50,12 @@ export function ScannerDashboard() {
           .limit(6),
       ]);
 
-      const brands = new Set((brandsRes.data || []).map((r: any) => r.brand)).size;
-      const systems = new Set((systemsRes.data || []).map((r: any) => r.system)).size;
-      setStats({ total: count ?? 0, brands, systems });
+      const s: any = statsRes.data;
+      setStats({
+        total: Number(s?.total ?? 0),
+        codeTypes: Number(s?.code_types ?? 0),
+        systems: Number(s?.systems ?? 0),
+      });
       setRecentCodes((latest.data || []) as RecentCode[]);
     })();
   }, []);
@@ -124,7 +125,7 @@ export function ScannerDashboard() {
                   {stats.total.toLocaleString("pt-BR")}
                 </div>
                 <div className="text-xs text-muted-foreground uppercase tracking-wide">
-                  Códigos reais
+                  Códigos SAE
                 </div>
               </div>
             </div>
@@ -134,10 +135,10 @@ export function ScannerDashboard() {
               <Gauge className="w-5 h-5 text-accent" />
               <div>
                 <div className="text-2xl font-bold text-foreground tabular-nums">
-                  {stats.brands}
+                  {stats.codeTypes}
                 </div>
                 <div className="text-xs text-muted-foreground uppercase tracking-wide">
-                  Marcas
+                  Padrões
                 </div>
               </div>
             </div>
