@@ -41,10 +41,8 @@ export function ScannerDashboard() {
 
   useEffect(() => {
     (async () => {
-      const [{ count }, typesRes, systemsRes, latest] = await Promise.all([
-        supabase.from("fault_codes").select("*", { count: "exact", head: true }),
-        supabase.from("fault_codes").select("code_type").not("code_type", "is", null).limit(10000),
-        supabase.from("fault_codes").select("system").limit(10000),
+      const [statsRes, latest] = await Promise.all([
+        supabase.from("fault_code_stats").select("total, code_types, systems").maybeSingle(),
         supabase
           .from("fault_codes")
           .select("id, code, description, brand, severity")
@@ -52,9 +50,12 @@ export function ScannerDashboard() {
           .limit(6),
       ]);
 
-      const codeTypes = new Set((typesRes.data || []).map((r: any) => r.code_type)).size;
-      const systems = new Set((systemsRes.data || []).map((r: any) => r.system)).size;
-      setStats({ total: count ?? 0, codeTypes, systems });
+      const s: any = statsRes.data;
+      setStats({
+        total: Number(s?.total ?? 0),
+        codeTypes: Number(s?.code_types ?? 0),
+        systems: Number(s?.systems ?? 0),
+      });
       setRecentCodes((latest.data || []) as RecentCode[]);
     })();
   }, []);
