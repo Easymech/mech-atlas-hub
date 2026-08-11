@@ -66,10 +66,6 @@ const systemOptions = [
   { value: "sensores", label: "Sensores", icon: Cpu },
 ];
 
-const brandOptions = [
-  "Volvo", "Caterpillar", "Komatsu", "John Deere", "New Holland",
-  "Case", "JCB", "Hitachi", "Hyundai", "Doosan",
-];
 
 const getSeverityBadge = (severity: string) => {
   switch (severity) {
@@ -260,20 +256,6 @@ export default function CodigosFalha() {
                           <option.icon className="w-4 h-4" />
                           {option.label}
                         </span>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select value={selectedBrand || "all"} onValueChange={(v) => setSelectedBrand(v === "all" ? "" : v)}>
-                  <SelectTrigger className="h-11 w-full sm:w-auto sm:min-w-[160px]">
-                    <Truck className="w-4 h-4 mr-1.5 text-muted-foreground flex-shrink-0" />
-                    <SelectValue placeholder="Marca" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todas as marcas</SelectItem>
-                    {brandOptions.map((brand) => (
-                      <SelectItem key={brand} value={brand}>
-                        {brand}
                       </SelectItem>
                     ))}
                   </SelectContent>
