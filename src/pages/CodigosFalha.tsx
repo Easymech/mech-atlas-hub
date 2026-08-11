@@ -50,7 +50,6 @@ import {
   TestTube,
   Mic,
   MicOff,
-  Truck,
 } from "lucide-react";
 
 const systemOptions = [
@@ -111,7 +110,6 @@ export default function CodigosFalha() {
   const filterParams = {
     query: searchQuery || undefined,
     system: selectedSystem || undefined,
-    brand: selectedBrand || undefined,
     codeType: selectedCodeType || undefined,
   };
 
@@ -474,12 +472,12 @@ export default function CodigosFalha() {
               <div className="text-center py-20">
                 <AlertTriangle className="w-16 h-16 mx-auto text-muted-foreground/30 mb-4" />
                 <h3 className="text-xl font-semibold text-foreground mb-2">
-                   {searchQuery || selectedSystem || selectedBrand || selectedCodeType
+                   {searchQuery || selectedSystem || selectedCodeType
                     ? "Nenhum código encontrado"
                     : "Busque um código de erro"}
                 </h3>
                 <p className="text-muted-foreground">
-                  {searchQuery || selectedSystem || selectedBrand || selectedCodeType
+                  {searchQuery || selectedSystem || selectedCodeType
                     ? "Tente ajustar os filtros ou buscar por outro código."
                     : "Digite o código de erro para encontrar informações técnicas detalhadas."}
                 </p>
