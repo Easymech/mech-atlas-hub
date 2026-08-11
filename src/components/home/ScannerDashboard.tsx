@@ -43,8 +43,8 @@ export function ScannerDashboard() {
     (async () => {
       const [{ count }, typesRes, systemsRes, latest] = await Promise.all([
         supabase.from("fault_codes").select("*", { count: "exact", head: true }),
-        supabase.from("fault_codes").select("code_type").not("code_type", "is", null).limit(1000),
-        supabase.from("fault_codes").select("system").limit(1000),
+        supabase.from("fault_codes").select("code_type").not("code_type", "is", null).limit(10000),
+        supabase.from("fault_codes").select("system").limit(10000),
         supabase
           .from("fault_codes")
           .select("id, code, description, brand, severity")
