@@ -229,7 +229,6 @@ export default function CodigosFalha() {
                   const code = codes[0] || "";
                   setSearchQuery(code);
                   setSelectedSystem("");
-                  setSelectedBrand("");
                   setSelectedCodeType("");
                   setShowSuggestions(false);
                   toast.success(`Código "${code}" inserido na busca`);
