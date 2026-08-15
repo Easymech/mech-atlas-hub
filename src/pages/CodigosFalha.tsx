@@ -31,6 +31,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { PaywallOverlay } from "@/components/PaywallOverlay";
 import { SearchSuggestions } from "@/components/fault-codes/SearchSuggestions";
 import { RelatedCodes } from "@/components/fault-codes/RelatedCodes";
+import { DiagnosticTrail } from "@/components/fault-codes/DiagnosticTrail";
 import { DataSourceBadge, DataSourceDisclaimer } from "@/components/fault-codes/DataSourceBadge";
 import { toast } from "sonner";
 import {
@@ -378,6 +379,10 @@ export default function CodigosFalha() {
                           )}
 
                           <PaywallOverlay requiredPlan="elite" hasAccess={hasAccess("elite")} featureName="Detalhes Técnicos">
+                          {/* Diagnostic Trail */}
+                          <DiagnosticTrail fault={fault} />
+
+
                           {/* Probable Causes */}
                           {fault.probable_causes && fault.probable_causes.length > 0 && (
                             <div>
