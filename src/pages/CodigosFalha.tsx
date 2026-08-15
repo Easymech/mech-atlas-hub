@@ -31,6 +31,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { PaywallOverlay } from "@/components/PaywallOverlay";
 import { SearchSuggestions } from "@/components/fault-codes/SearchSuggestions";
 import { RelatedCodes } from "@/components/fault-codes/RelatedCodes";
+import { DiagnosticTrail } from "@/components/fault-codes/DiagnosticTrail";
 import { DataSourceBadge, DataSourceDisclaimer } from "@/components/fault-codes/DataSourceBadge";
 import { toast } from "sonner";
 import {
