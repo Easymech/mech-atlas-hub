@@ -378,6 +378,10 @@ export default function CodigosFalha() {
                           )}
 
                           <PaywallOverlay requiredPlan="elite" hasAccess={hasAccess("elite")} featureName="Detalhes Técnicos">
+                          {/* Diagnostic Trail */}
+                          <DiagnosticTrail fault={fault} />
+
+
                           {/* Probable Causes */}
                           {fault.probable_causes && fault.probable_causes.length > 0 && (
                             <div>
