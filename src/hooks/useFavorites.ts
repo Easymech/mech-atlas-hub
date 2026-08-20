@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { getOfflineFavorites, saveOfflineFavorites } from "@/lib/offline/offlineStore";
 
 export interface Favorite {
   id: string;
@@ -16,12 +17,20 @@ export interface Favorite {
 export function useFavorites() {
   const { user } = useAuth();
   const { toast } = useToast();
-  const [favorites, setFavorites] = useState<Favorite[]>([]);
+  const [favorites, setFavorites] = useState<Favorite[]>(() => getOfflineFavorites());
+  const [isFromCache, setIsFromCache] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
 
   const fetchFavorites = async () => {
     if (!user) return;
-    
+
+    // Offline: keep serving the locally cached copy.
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setFavorites(getOfflineFavorites());
+      setIsFromCache(true);
+      return;
+    }
+
     setIsLoading(true);
     const { data, error } = await supabase
       .from("favorites")
@@ -31,14 +40,25 @@ export function useFavorites() {
 
     if (error) {
       console.error("Error fetching favorites:", error);
+      setFavorites(getOfflineFavorites());
+      setIsFromCache(true);
     } else {
       setFavorites(data || []);
+      setIsFromCache(false);
+      saveOfflineFavorites(data || []);
     }
     setIsLoading(false);
   };
 
   useEffect(() => {
     fetchFavorites();
+  }, [user]);
+
+  // Re-sync as soon as connectivity comes back.
+  useEffect(() => {
+    const onOnline = () => fetchFavorites();
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
   }, [user]);
 
   const addFavorite = async (
@@ -52,6 +72,15 @@ export function useFavorites() {
       toast({
         title: "Faça login",
         description: "Você precisa estar logado para salvar favoritos.",
+        variant: "destructive",
+      });
+      return false;
+    }
+
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      toast({
+        title: "Sem internet",
+        description: "Conecte-se para salvar novos favoritos. Os já salvos continuam disponíveis.",
         variant: "destructive",
       });
       return false;
@@ -85,7 +114,7 @@ export function useFavorites() {
 
     toast({
       title: "Adicionado aos favoritos",
-      description: "Item salvo com sucesso!",
+      description: "Salvo também no dispositivo para uso offline.",
     });
     await fetchFavorites();
     return true;
@@ -93,6 +122,15 @@ export function useFavorites() {
 
   const removeFavorite = async (contentType: string, contentId: string) => {
     if (!user) return false;
+
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      toast({
+        title: "Sem internet",
+        description: "Não é possível remover favoritos offline.",
+        variant: "destructive",
+      });
+      return false;
+    }
 
     const { error } = await supabase
       .from("favorites")
@@ -128,6 +166,7 @@ export function useFavorites() {
   return {
     favorites,
     isLoading,
+    isFromCache,
     addFavorite,
     removeFavorite,
     isFavorite,
