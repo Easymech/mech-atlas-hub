@@ -183,6 +183,7 @@ export default function CodigosFalha() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
+      <OfflineBanner />
 
       <main className="flex-1">
         {/* Hero Section */}
@@ -316,11 +317,14 @@ export default function CodigosFalha() {
                 <div className="mb-6 space-y-4">
                   <DataSourceDisclaimer />
                   <p className="text-muted-foreground">
+                    {isOffline && (
+                      <span className="font-semibold text-destructive">Pacote offline: </span>
+                    )}
                     Mostrando {faultCodes.length} de{" "}
                     <span className="font-semibold text-foreground">
-                      {totalCount !== undefined ? totalCount.toLocaleString("pt-BR") : "..."}
+                      {resultTotal !== undefined ? resultTotal.toLocaleString("pt-BR") : "..."}
                     </span>{" "}
-                    resultado{totalCount !== 1 ? "s" : ""}
+                    resultado{resultTotal !== 1 ? "s" : ""}
                   </p>
                 </div>
 
