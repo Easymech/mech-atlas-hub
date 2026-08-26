@@ -59,6 +59,7 @@ export function Header() {
 
           {/* Desktop Actions */}
           <div className="hidden md:flex items-center gap-2">
+            <OfflineIndicator />
             {isLoading ? (
               <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
             ) : user ? (
@@ -99,8 +100,10 @@ export function Header() {
           </div>
 
           {/* Mobile Menu Button */}
-          <Button
-            variant="ghost"
+          <div className="flex items-center gap-2 md:hidden">
+            <OfflineIndicator />
+            <Button
+              variant="ghost"
             size="icon"
             className="md:hidden"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
