@@ -119,12 +119,36 @@ export default function CodigosFalha() {
     codeType: selectedCodeType || undefined,
   };
 
-  const { data: faultCodes, isLoading } = useFaultCodes(filterParams);
+  const { data: onlineFaultCodes, isLoading: onlineLoading } = useFaultCodes(filterParams);
   const { data: totalCount } = useFaultCodesCount(filterParams);
 
   const { data: suggestions, isLoading: suggestionsLoading } = useSmartSearch(searchQuery);
 
   const { hasAccess } = useSubscription();
+
+  /* ----- Offline (field) mode ----- */
+  const { isOffline } = useOnlineStatus();
+  const {
+    codes: offlineCodes,
+    isCodeOffline,
+    saveCode,
+    removeCode,
+  } = useOfflineLibrary();
+
+  const offlineResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return offlineCodes.filter((c) => {
+      if (q && !(c.code.toLowerCase().includes(q) || c.description?.toLowerCase().includes(q)))
+        return false;
+      if (selectedSystem && c.system !== selectedSystem) return false;
+      if (selectedCodeType && c.code_type !== selectedCodeType) return false;
+      return true;
+    });
+  }, [offlineCodes, searchQuery, selectedSystem, selectedCodeType]);
+
+  const faultCodes = isOffline ? offlineResults : onlineFaultCodes;
+  const isLoading = isOffline ? false : onlineLoading;
+  const resultTotal = isOffline ? offlineResults.length : totalCount;
 
   const handleVoiceResult = useCallback((transcript: string) => {
     setSearchQuery(transcript);
