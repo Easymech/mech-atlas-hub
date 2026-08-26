@@ -120,7 +120,10 @@ export default function Offline() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Heart className="w-5 h-5 text-primary" />
-              Favoritos {isFromCache && <Badge variant="outline">cache local</Badge>}
+              Favoritos{" "}
+              {isFromCache && favorites.length > 0 && (
+                <Badge variant="outline">cache local</Badge>
+              )}
             </CardTitle>
             <CardDescription>
               Seus favoritos ficam salvos no dispositivo e continuam acessíveis sem internet.

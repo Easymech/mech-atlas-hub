@@ -1,15 +1,17 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Cpu, User, History, Bell, Loader2, AlertTriangle, Wrench, Crown } from "lucide-react";
+import { Menu, X, Cpu, User, History, Bell, Loader2, AlertTriangle, Wrench, Crown, HardDriveDownload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/useSubscription";
+import { OfflineIndicator } from "@/components/offline/OfflineIndicator";
 
 const navItems = [
   { path: "/", label: "Dashboard", icon: Cpu },
   { path: "/codigos-falha", label: "Códigos de Falha", icon: AlertTriangle },
   { path: "/diagnostico", label: "Diagnóstico IA", icon: Wrench },
   { path: "/historico", label: "Histórico", icon: History },
+  { path: "/offline", label: "Offline", icon: HardDriveDownload },
 ];
 
 export function Header() {
@@ -58,6 +60,7 @@ export function Header() {
 
           {/* Desktop Actions */}
           <div className="hidden md:flex items-center gap-2">
+            <OfflineIndicator />
             {isLoading ? (
               <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
             ) : user ? (
@@ -98,14 +101,16 @@ export function Header() {
           </div>
 
           {/* Mobile Menu Button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="md:hidden"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </Button>
+          <div className="flex items-center gap-2 md:hidden">
+            <OfflineIndicator />
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </Button>
+          </div>
         </div>
 
         {/* Mobile Menu */}

@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useMemo } from "react";
 import { OcrScanner } from "@/components/diagnostico/OcrScanner";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -33,6 +33,9 @@ import { SearchSuggestions } from "@/components/fault-codes/SearchSuggestions";
 import { RelatedCodes } from "@/components/fault-codes/RelatedCodes";
 import { DiagnosticTrail } from "@/components/fault-codes/DiagnosticTrail";
 import { DataSourceBadge, DataSourceDisclaimer } from "@/components/fault-codes/DataSourceBadge";
+import { OfflineBanner } from "@/components/offline/OfflineIndicator";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import { useOfflineLibrary } from "@/hooks/useOfflineLibrary";
 import { toast } from "sonner";
 import {
   Search,
@@ -51,6 +54,8 @@ import {
   TestTube,
   Mic,
   MicOff,
+  HardDriveDownload,
+  CheckCheck,
 } from "lucide-react";
 
 const systemOptions = [
@@ -114,12 +119,36 @@ export default function CodigosFalha() {
     codeType: selectedCodeType || undefined,
   };
 
-  const { data: faultCodes, isLoading } = useFaultCodes(filterParams);
+  const { data: onlineFaultCodes, isLoading: onlineLoading } = useFaultCodes(filterParams);
   const { data: totalCount } = useFaultCodesCount(filterParams);
 
   const { data: suggestions, isLoading: suggestionsLoading } = useSmartSearch(searchQuery);
 
   const { hasAccess } = useSubscription();
+
+  /* ----- Offline (field) mode ----- */
+  const { isOffline } = useOnlineStatus();
+  const {
+    codes: offlineCodes,
+    isCodeOffline,
+    saveCode,
+    removeCode,
+  } = useOfflineLibrary();
+
+  const offlineResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return offlineCodes.filter((c) => {
+      if (q && !(c.code.toLowerCase().includes(q) || c.description?.toLowerCase().includes(q)))
+        return false;
+      if (selectedSystem && c.system !== selectedSystem) return false;
+      if (selectedCodeType && c.code_type !== selectedCodeType) return false;
+      return true;
+    });
+  }, [offlineCodes, searchQuery, selectedSystem, selectedCodeType]);
+
+  const faultCodes = isOffline ? offlineResults : onlineFaultCodes;
+  const isLoading = isOffline ? false : onlineLoading;
+  const resultTotal = isOffline ? offlineResults.length : totalCount;
 
   const handleVoiceResult = useCallback((transcript: string) => {
     setSearchQuery(transcript);
@@ -154,6 +183,7 @@ export default function CodigosFalha() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
+      <OfflineBanner />
 
       <main className="flex-1">
         {/* Hero Section */}
@@ -287,11 +317,14 @@ export default function CodigosFalha() {
                 <div className="mb-6 space-y-4">
                   <DataSourceDisclaimer />
                   <p className="text-muted-foreground">
+                    {isOffline && (
+                      <span className="font-semibold text-destructive">Pacote offline: </span>
+                    )}
                     Mostrando {faultCodes.length} de{" "}
                     <span className="font-semibold text-foreground">
-                      {totalCount !== undefined ? totalCount.toLocaleString("pt-BR") : "..."}
+                      {resultTotal !== undefined ? resultTotal.toLocaleString("pt-BR") : "..."}
                     </span>{" "}
-                    resultado{totalCount !== 1 ? "s" : ""}
+                    resultado{resultTotal !== 1 ? "s" : ""}
                   </p>
                 </div>
 
@@ -345,6 +378,26 @@ export default function CodigosFalha() {
                       </AccordionTrigger>
                       <AccordionContent className="px-6 pb-6 pt-2">
                         <div className="space-y-6">
+                          {/* Offline availability */}
+                          <div className="flex justify-end">
+                            {isCodeOffline(fault.code) ? (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-primary"
+                                onClick={() => removeCode(fault.code)}
+                              >
+                                <CheckCheck className="w-4 h-4 mr-2" />
+                                Salvo offline
+                              </Button>
+                            ) : (
+                              <Button variant="steel" size="sm" onClick={() => saveCode(fault)}>
+                                <HardDriveDownload className="w-4 h-4 mr-2" />
+                                Salvar offline
+                              </Button>
+                            )}
+                          </div>
+
                           {/* Description + metadata */}
                           <div>
                             <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
