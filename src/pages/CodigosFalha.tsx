@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useMemo } from "react";
 import { OcrScanner } from "@/components/diagnostico/OcrScanner";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -33,6 +33,9 @@ import { SearchSuggestions } from "@/components/fault-codes/SearchSuggestions";
 import { RelatedCodes } from "@/components/fault-codes/RelatedCodes";
 import { DiagnosticTrail } from "@/components/fault-codes/DiagnosticTrail";
 import { DataSourceBadge, DataSourceDisclaimer } from "@/components/fault-codes/DataSourceBadge";
+import { OfflineBanner } from "@/components/offline/OfflineIndicator";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import { useOfflineLibrary } from "@/hooks/useOfflineLibrary";
 import { toast } from "sonner";
 import {
   Search,
@@ -51,6 +54,8 @@ import {
   TestTube,
   Mic,
   MicOff,
+  HardDriveDownload,
+  CheckCheck,
 } from "lucide-react";
 
 const systemOptions = [
