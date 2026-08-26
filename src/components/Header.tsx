@@ -4,6 +4,7 @@ import { Menu, X, Cpu, User, History, Bell, Loader2, AlertTriangle, Wrench, Crow
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/useSubscription";
+import { OfflineIndicator } from "@/components/offline/OfflineIndicator";
 
 const navItems = [
   { path: "/", label: "Dashboard", icon: Cpu },
