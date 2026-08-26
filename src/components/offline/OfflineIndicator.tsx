@@ -9,14 +9,15 @@ export function OfflineIndicator() {
   const { count } = useOfflineLibrary();
 
   if (!isOffline) {
+    if (count === 0) return null;
     return (
       <Link
         to="/offline"
         className="hidden lg:flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-        title="Modo offline / pacote no dispositivo"
+        title="Conteúdo salvo no dispositivo"
       >
         <HardDriveDownload className="w-4 h-4" />
-        {count > 0 ? `${count} offline` : "Offline"}
+        {count} offline
       </Link>
     );
   }
