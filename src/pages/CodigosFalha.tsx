@@ -378,6 +378,26 @@ export default function CodigosFalha() {
                       </AccordionTrigger>
                       <AccordionContent className="px-6 pb-6 pt-2">
                         <div className="space-y-6">
+                          {/* Offline availability */}
+                          <div className="flex justify-end">
+                            {isCodeOffline(fault.code) ? (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-primary"
+                                onClick={() => removeCode(fault.code)}
+                              >
+                                <CheckCheck className="w-4 h-4 mr-2" />
+                                Salvo offline
+                              </Button>
+                            ) : (
+                              <Button variant="steel" size="sm" onClick={() => saveCode(fault)}>
+                                <HardDriveDownload className="w-4 h-4 mr-2" />
+                                Salvar offline
+                              </Button>
+                            )}
+                          </div>
+
                           {/* Description + metadata */}
                           <div>
                             <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
