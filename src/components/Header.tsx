@@ -12,7 +12,7 @@ const navItems = [
   { path: "/sintomas", label: "Sintomas", icon: Stethoscope },
   { path: "/diagnostico", label: "Diagnóstico IA", icon: Wrench },
   { path: "/historico", label: "Histórico", icon: History },
-  { path: "/offline", label: "Offline", icon: HardDriveDownload, Stethoscope },
+  { path: "/offline", label: "Offline", icon: HardDriveDownload },
 ];
 
 export function Header() {
