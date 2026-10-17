@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Cpu, User, History, Bell, Loader2, AlertTriangle, Wrench, Crown, HardDriveDownload } from "lucide-react";
+import { Menu, X, Cpu, User, History, Bell, Loader2, AlertTriangle, Wrench, Crown, HardDriveDownload, Stethoscope } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -9,9 +9,10 @@ import { OfflineIndicator } from "@/components/offline/OfflineIndicator";
 const navItems = [
   { path: "/", label: "Dashboard", icon: Cpu },
   { path: "/codigos-falha", label: "Códigos de Falha", icon: AlertTriangle },
+  { path: "/sintomas", label: "Sintomas", icon: Stethoscope },
   { path: "/diagnostico", label: "Diagnóstico IA", icon: Wrench },
   { path: "/historico", label: "Histórico", icon: History },
-  { path: "/offline", label: "Offline", icon: HardDriveDownload },
+  { path: "/offline", label: "Offline", icon: HardDriveDownload, Stethoscope },
 ];
 
 export function Header() {
