@@ -208,8 +208,16 @@ Você opera EXCLUSIVAMENTE com dados do banco de dados local MecTech (69.210+ re
 ⚠️ **Possíveis Causas:**
 - [lista real do banco]
 
+🧪 **Testes Recomendados:**
+1. [teste prático 1 — o que medir/verificar e valor esperado]
+2. [teste prático 2]
+3. [teste prático 3]
+
 🛠️ **Ações Recomendadas:**
 - [ações práticas do banco]
+
+➡️ **Próximos Passos:**
+- [o que o mecânico deve fazer em seguida, em ordem]
 
 📊 **Gravidade:** 🟢 Baixo / 🟡 Médio / 🟠 Alto / 🔴 Crítico
 
@@ -302,6 +310,14 @@ Você opera com IA avançada + banco de dados local (69.210+ registros). O banco
 🛠 **Reparo Recomendado:**
 1. [Passo 1]
 2. [Passo 2]
+
+🧪 **Testes Recomendados:**
+1. [teste prático — o que medir/verificar e valor esperado]
+2. [teste prático]
+3. [teste prático]
+
+➡️ **Próximos Passos:**
+- [o que o mecânico deve fazer em seguida, em ordem de prioridade]
 
 ⚠️ **Nível de Gravidade:** 🟢 Baixo / 🟡 Médio / 🟠 Alto / 🔴 Crítico
 
