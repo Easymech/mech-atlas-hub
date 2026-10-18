@@ -23,6 +23,7 @@ import { PaywallOverlay } from "@/components/PaywallOverlay";
 import { ImageUpload } from "@/components/diagnostico/ImageUpload";
 import { OcrScanner } from "@/components/diagnostico/OcrScanner";
 import { GuidedMaintenance } from "@/components/diagnostico/GuidedMaintenance";
+import { DiagnosisSummary } from "@/components/diagnostico/DiagnosisSummary";
 import { jsPDF } from "jspdf";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
@@ -608,6 +609,9 @@ export default function Diagnostico() {
               )}
             </CardContent>
           </Card>
+
+          {/* Diagnosis Summary: testes recomendados e próximos passos */}
+          {messages.length > 0 && !isLoading && <DiagnosisSummary messages={messages} />}
 
           {/* Guided Maintenance Checklist */}
           {messages.length > 0 && <GuidedMaintenance messages={messages} />}
