@@ -25,7 +25,11 @@ export default defineTool({
       return { content: [{ type: "text", text: "Não autenticado" }], isError: true };
     }
     const supabase = db(ctx);
-    let q = supabase.from("fault_codes").select("*").ilike("code", code.trim()).limit(10);
+    let q = supabase
+      .from("fault_codes")
+      .select("id,code,brand,model,machine_type,system,description,severity,risk_level,module,code_type,data_source")
+      .ilike("code", code.trim())
+      .limit(10);
     if (brand) q = q.ilike("brand", `%${brand}%`);
     const { data, error } = await q;
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
@@ -35,9 +39,18 @@ export default defineTool({
         structuredContent: { results: [] },
       };
     }
+    // Technical details are only returned by the server for active ELITE subscribers.
+    const { data: details } = await supabase.rpc("get_fault_code_details", {
+      _ids: data.map((d: any) => d.id),
+    });
+    const byId = new Map((details ?? []).map((d: any) => [d.id, d]));
+    const results = data.map((d: any) => ({ ...d, ...(byId.get(d.id) ?? {}) }));
+    const note = byId.size === 0
+      ? "\n\nℹ️ Detalhes técnicos completos (causas, testes, soluções) exigem assinatura ativa."
+      : "";
     return {
-      content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
-      structuredContent: { results: data },
+      content: [{ type: "text", text: JSON.stringify(results, null, 2) + note }],
+      structuredContent: { results },
     };
   },
 });
