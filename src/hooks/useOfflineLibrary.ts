@@ -12,8 +12,7 @@ import {
   setLastSync,
 } from "@/lib/offline/offlineStore";
 
-const FAULT_CODE_COLUMNS =
-  "id,code,brand,model,machine_type,system,description,probable_causes,recommended_tests,solutions,severity,risk_level,module,code_type,symptoms,step_by_step_diagnosis,tools_needed,impact,repair_time,data_source";
+import { FAULT_CODE_BASIC_COLUMNS, attachTechnicalDetails } from "@/lib/faultCodeDetails";
 
 const ESSENTIALS_LIMIT = 400;
 
@@ -67,7 +66,7 @@ export function useOfflineLibrary() {
     setIsSyncing(true);
     const { data, error } = await supabase
       .from("fault_codes")
-      .select(FAULT_CODE_COLUMNS)
+      .select(FAULT_CODE_BASIC_COLUMNS)
       .in("severity", ["critical", "high"])
       .order("code", { ascending: true })
       .limit(ESSENTIALS_LIMIT);
@@ -79,7 +78,8 @@ export function useOfflineLibrary() {
       return;
     }
 
-    const ok = saveOfflineCodes((data ?? []) as FaultCode[]);
+    const full = (await attachTechnicalDetails((data ?? []) as any[])) as FaultCode[];
+    const ok = saveOfflineCodes(full);
     if (ok) {
       setLastSync(new Date().toISOString());
       toast.success(`${data?.length ?? 0} códigos essenciais salvos no dispositivo`);
@@ -94,12 +94,13 @@ export function useOfflineLibrary() {
     if (!navigator.onLine) return false;
     const { data } = await supabase
       .from("fault_codes")
-      .select(FAULT_CODE_COLUMNS)
+      .select(FAULT_CODE_BASIC_COLUMNS)
       .ilike("code", code)
       .limit(1)
       .maybeSingle();
     if (!data) return false;
-    return saveOfflineCodes([data as FaultCode]);
+    const [full] = await attachTechnicalDetails([data as any]);
+    return saveOfflineCodes([full as FaultCode]);
   }, []);
 
   return {
