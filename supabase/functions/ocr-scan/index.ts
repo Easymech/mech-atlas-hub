@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { requirePlan } from "../_shared/requirePlan.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,7 +29,17 @@ serve(async (req) => {
   }
 
   try {
+    // Server-side access control: OCR scanner requires an active PRO (or higher) plan.
+    const access = await requirePlan(req, "pro", corsHeaders);
+    if (access instanceof Response) return access;
+
     const { imageUrl } = await req.json();
+    if (typeof imageUrl === "string" && !/^https:\/\//i.test(imageUrl)) {
+      return new Response(JSON.stringify({ error: "URL da imagem inválida" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     if (!imageUrl) {
       return new Response(JSON.stringify({ error: "URL da imagem é obrigatória" }), {
