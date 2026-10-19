@@ -18,28 +18,34 @@ export default function RedefinirSenha() {
 
   useEffect(() => {
     const hash = window.location.hash;
-    const isRecoveryLink = hash.includes("type=recovery");
-    const hasError = hash.includes("error=");
+    if (hash.includes("error=")) {
+      setInvalid(true);
+      return;
+    }
+    let settled = false;
+    const markReady = () => {
+      settled = true;
+      setReady(true);
+    };
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") setReady(true);
+      if (event === "PASSWORD_RECOVERY") markReady();
     });
 
-    if (hasError) setInvalid(true);
-    else if (isRecoveryLink) {
+    if (hash.includes("type=recovery")) {
       supabase.auth.getSession().then(({ data }) => {
-        if (data.session) setReady(true);
+        if (data.session) markReady();
       });
-    } else {
-      // Opened without a recovery link
-      const t = setTimeout(() => setInvalid((prev) => prev || !ready), 1500);
-      return () => {
-        clearTimeout(t);
-        subscription.unsubscribe();
-      };
     }
-    return () => subscription.unsubscribe();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
+    const t = setTimeout(() => {
+      if (!settled) setInvalid(true);
+    }, 4000);
+
+    return () => {
+      clearTimeout(t);
+      subscription.unsubscribe();
+    };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
