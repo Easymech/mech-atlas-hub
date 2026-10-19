@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { FAULT_CODE_BASIC_COLUMNS, attachTechnicalDetails } from "@/lib/faultCodeDetails";
 
 export interface FaultCode {
   id: string;
@@ -86,12 +88,13 @@ function applyFilters(query: any, filters: FaultCodeFilters) {
 }
 
 export function useFaultCodes(filters: FaultCodeFilters = {}) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ["fault-codes", filters],
+    queryKey: ["fault-codes", filters, user?.id ?? "anon"],
     queryFn: async () => {
       let query = supabase
         .from("fault_codes")
-        .select("*")
+        .select(FAULT_CODE_BASIC_COLUMNS)
         .order("code", { ascending: true });
 
       query = applyFilters(query, filters);
@@ -99,7 +102,7 @@ export function useFaultCodes(filters: FaultCodeFilters = {}) {
       const { data, error } = await query.limit(50);
 
       if (error) throw error;
-      return data as FaultCode[];
+      return (await attachTechnicalDetails((data ?? []) as any[])) as FaultCode[];
     },
   });
 }
@@ -110,7 +113,7 @@ export function useFaultCodesCount(filters: FaultCodeFilters = {}) {
     queryFn: async () => {
       let query = supabase
         .from("fault_codes")
-        .select("*", { count: "exact", head: true });
+        .select("id", { count: "exact", head: true });
 
       query = applyFilters(query, filters);
 
@@ -123,17 +126,20 @@ export function useFaultCodesCount(filters: FaultCodeFilters = {}) {
 }
 
 export function useFaultCodeByCode(code: string) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ["fault-code", code],
+    queryKey: ["fault-code", code, user?.id ?? "anon"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("fault_codes")
-        .select("*")
+        .select(FAULT_CODE_BASIC_COLUMNS)
         .ilike("code", code)
         .maybeSingle();
 
       if (error) throw error;
-      return data as FaultCode | null;
+      if (!data) return null;
+      const [full] = await attachTechnicalDetails([data as any]);
+      return full as FaultCode;
     },
     enabled: !!code,
   });
