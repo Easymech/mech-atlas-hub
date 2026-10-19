@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { requirePlan } from "../_shared/requirePlan.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -382,7 +383,16 @@ serve(async (req) => {
   }
 
   try {
+    // Server-side access control: Diagnóstico IA requires an active PRO (or higher) plan.
+    const access = await requirePlan(req, "pro", corsHeaders);
+    if (access instanceof Response) return access;
+
     const { messages, mode } = await req.json();
+    if (!Array.isArray(messages) || messages.length === 0 || messages.length > 60) {
+      return new Response(JSON.stringify({ error: "Mensagens inválidas." }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
     const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");

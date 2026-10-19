@@ -67,7 +67,7 @@ var get_fault_code_default = defineTool2({
       return { content: [{ type: "text", text: "N\xE3o autenticado" }], isError: true };
     }
     const supabase = db2(ctx);
-    let q = supabase.from("fault_codes").select("*").ilike("code", code.trim()).limit(10);
+    let q = supabase.from("fault_codes").select("id,code,brand,model,machine_type,system,description,severity,risk_level,module,code_type,data_source").ilike("code", code.trim()).limit(10);
     if (brand) q = q.ilike("brand", `%${brand}%`);
     const { data, error } = await q;
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
@@ -77,9 +77,15 @@ var get_fault_code_default = defineTool2({
         structuredContent: { results: [] }
       };
     }
+    const { data: details } = await supabase.rpc("get_fault_code_details", {
+      _ids: data.map((d) => d.id)
+    });
+    const byId = new Map((details ?? []).map((d) => [d.id, d]));
+    const results = data.map((d) => ({ ...d, ...byId.get(d.id) ?? {} }));
+    const note = byId.size === 0 ? "\n\n\u2139\uFE0F Detalhes t\xE9cnicos completos (causas, testes, solu\xE7\xF5es) exigem assinatura ativa." : "";
     return {
-      content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
-      structuredContent: { results: data }
+      content: [{ type: "text", text: JSON.stringify(results, null, 2) + note }],
+      structuredContent: { results }
     };
   }
 });

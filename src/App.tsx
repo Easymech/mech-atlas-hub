@@ -14,6 +14,8 @@ import Historico from "./pages/Historico";
 import Planos from "./pages/Planos";
 import OAuthConsent from "./pages/OAuthConsent";
 import Offline from "./pages/Offline";
+import EsqueciSenha from "./pages/EsqueciSenha";
+import RedefinirSenha from "./pages/RedefinirSenha";
 
 import NotFound from "./pages/NotFound";
 
@@ -36,6 +38,8 @@ const App = () => (
             <Route path="/historico" element={<Historico />} />
             <Route path="/planos" element={<Planos />} />
             <Route path="/offline" element={<Offline />} />
+            <Route path="/esqueci-senha" element={<EsqueciSenha />} />
+            <Route path="/redefinir-senha" element={<RedefinirSenha />} />
             <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
             
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

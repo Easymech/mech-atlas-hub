@@ -84,11 +84,15 @@ export function OcrScanner({ onCodesFound, disabled }: OcrScannerProps) {
       setIsScanning(true);
 
       // Call OCR edge function
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (!accessToken) throw new Error("Faça login para usar este recurso.");
+
       const resp = await fetch(OCR_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          Authorization: `Bearer ${accessToken}`,
         },
         body: JSON.stringify({ imageUrl }),
       });
