@@ -452,32 +452,53 @@ export type Database = {
       }
       user_subscriptions: {
         Row: {
+          cancel_at_period_end: boolean
           created_at: string
+          current_period_end: string | null
+          environment: string | null
           expires_at: string | null
           id: string
           payment_reference: string | null
           plan: Database["public"]["Enums"]["subscription_plan"]
+          price_id: string | null
           started_at: string
+          status: string
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          cancel_at_period_end?: boolean
           created_at?: string
+          current_period_end?: string | null
+          environment?: string | null
           expires_at?: string | null
           id?: string
           payment_reference?: string | null
           plan?: Database["public"]["Enums"]["subscription_plan"]
+          price_id?: string | null
           started_at?: string
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          cancel_at_period_end?: boolean
           created_at?: string
+          current_period_end?: string | null
+          environment?: string | null
           expires_at?: string | null
           id?: string
           payment_reference?: string | null
           plan?: Database["public"]["Enums"]["subscription_plan"]
+          price_id?: string | null
           started_at?: string
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -495,6 +516,24 @@ export type Database = {
       }
     }
     Functions: {
+      current_user_has_plan: {
+        Args: { _required: Database["public"]["Enums"]["subscription_plan"] }
+        Returns: boolean
+      }
+      get_fault_code_details: {
+        Args: { _ids: string[] }
+        Returns: {
+          id: string
+          impact: string
+          probable_causes: string[]
+          recommended_tests: string[]
+          repair_time: string
+          solutions: string[]
+          step_by_step_diagnosis: string[]
+          symptoms: string[]
+          tools_needed: string[]
+        }[]
+      }
       search_by_symptoms: {
         Args: { max_results?: number; terms: string[] }
         Returns: {
