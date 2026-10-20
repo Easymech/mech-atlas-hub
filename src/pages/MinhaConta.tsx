@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
-import { User, Heart, History, LogOut, Trash2, Search, FileText, Loader2 } from "lucide-react";
+import { User, Heart, History, LogOut, Trash2, Search, FileText, Loader2, CreditCard, ShieldCheck } from "lucide-react";
+import { SubscriptionCard } from "@/components/account/SubscriptionCard";
+import { ChangePasswordCard } from "@/components/account/ChangePasswordCard";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -99,8 +101,16 @@ export default function MinhaConta() {
         </div>
 
         {/* Tabs */}
-        <Tabs defaultValue="favorites" className="space-y-6">
-          <TabsList className="bg-muted">
+        <Tabs defaultValue="subscription" className="space-y-6">
+          <TabsList className="bg-muted flex-wrap h-auto">
+            <TabsTrigger value="subscription" className="gap-2">
+              <CreditCard className="w-4 h-4" />
+              Assinatura
+            </TabsTrigger>
+            <TabsTrigger value="security" className="gap-2">
+              <ShieldCheck className="w-4 h-4" />
+              Segurança
+            </TabsTrigger>
             <TabsTrigger value="favorites" className="gap-2">
               <Heart className="w-4 h-4" />
               Favoritos
@@ -110,6 +120,14 @@ export default function MinhaConta() {
               Histórico de Buscas
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="subscription">
+            <SubscriptionCard />
+          </TabsContent>
+
+          <TabsContent value="security">
+            <ChangePasswordCard />
+          </TabsContent>
 
           {/* Favorites Tab */}
           <TabsContent value="favorites">

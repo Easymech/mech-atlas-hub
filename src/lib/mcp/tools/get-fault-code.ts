@@ -43,7 +43,7 @@ export default defineTool({
     const { data: details } = await supabase.rpc("get_fault_code_details", {
       _ids: data.map((d: any) => d.id),
     });
-    const byId = new Map((details ?? []).map((d: any) => [d.id, d]));
+    const byId = new Map<string, Record<string, unknown>>((details ?? []).map((d: any) => [d.id, d]));
     const results = data.map((d: any) => ({ ...d, ...(byId.get(d.id) ?? {}) }));
     const note = byId.size === 0
       ? "\n\nℹ️ Detalhes técnicos completos (causas, testes, soluções) exigem assinatura ativa."

@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { PLAN_RANK, effectivePlan } from "@/lib/planAccess";
+import type { PlanType } from "@/lib/planAccess";
 
-export type PlanType = "free" | "pro" | "elite";
+export type { PlanType } from "@/lib/planAccess";
 
 export interface UserSubscription {
   id: string;
@@ -16,19 +18,6 @@ export interface UserSubscription {
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
   payment_reference: string | null;
-}
-
-const PLAN_RANK: Record<PlanType, number> = { free: 0, pro: 1, elite: 2 };
-
-/**
- * Mirrors the server rule (private.has_active_plan) for display only.
- * The real access decision is always made by the server and the database.
- */
-export function effectivePlan(sub: Pick<UserSubscription, "plan" | "status" | "current_period_end"> | null | undefined, now = new Date()): PlanType {
-  if (!sub) return "free";
-  const activeStatus = sub.status === "active" || sub.status === "trialing";
-  const inPeriod = !sub.current_period_end || new Date(sub.current_period_end) > now;
-  return activeStatus && inPeriod ? sub.plan : "free";
 }
 
 export function useSubscription() {
