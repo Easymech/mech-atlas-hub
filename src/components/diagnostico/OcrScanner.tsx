@@ -33,6 +33,18 @@ export function OcrScanner({ onCodesFound, disabled }: OcrScannerProps) {
     setIsOpen(false);
   }, []);
 
+  const openScanner = useCallback(async () => {
+    setIsChecking(true);
+    try {
+      const access = await checkDiagnosticUploadAccess();
+      if (access === "login") return showLoginToast(navigate);
+      if (access === "upgrade") return showUpgradeToast(navigate);
+      setIsOpen(true);
+    } finally {
+      setIsChecking(false);
+    }
+  }, [navigate]);
+
   const uploadAndScan = useCallback(async (file: File) => {
     if (!file.type.startsWith("image/")) {
       toast.error("Selecione uma imagem válida");
@@ -43,6 +55,14 @@ export function OcrScanner({ onCodesFound, disabled }: OcrScannerProps) {
       return;
     }
 
+    // Plan check BEFORE any byte is sent to storage
+    const access = await checkDiagnosticUploadAccess();
+    if (access === "login") return showLoginToast(navigate);
+    if (access === "upgrade") {
+      setIsOpen(false);
+      return showUpgradeToast(navigate);
+    }
+
     // Show local preview
     const localUrl = URL.createObjectURL(file);
     setPreviewUrl(localUrl);
@@ -51,7 +71,7 @@ export function OcrScanner({ onCodesFound, disabled }: OcrScannerProps) {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        toast.error("Faça login para usar o scanner");
+        showLoginToast(navigate);
         return;
       }
 
@@ -63,8 +83,14 @@ export function OcrScanner({ onCodesFound, disabled }: OcrScannerProps) {
         .upload(path, file, { contentType: file.type });
 
       if (uploadError) {
-        toast.error("Erro ao enviar imagem");
         console.error("Upload error:", uploadError);
+        if (isPlanRefusal(uploadError)) {
+          setPreviewUrl(null);
+          setIsOpen(false);
+          showUpgradeToast(navigate);
+        } else {
+          toast.error("Erro ao enviar imagem");
+        }
         return;
       }
 
