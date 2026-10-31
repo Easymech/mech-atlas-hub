@@ -1,9 +1,16 @@
 import { useState, useRef, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { supabase } from "@/integrations/supabase/client";
 import { Camera, X, ImagePlus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  checkDiagnosticUploadAccess,
+  isPlanRefusal,
+  showLoginToast,
+  showUpgradeToast,
+} from "@/lib/uploadAccess";
 
 interface ImageUploadProps {
   images: string[];
@@ -11,17 +18,17 @@ interface ImageUploadProps {
   disabled?: boolean;
 }
 
+class PlanRefusedError extends Error {}
+
 export function ImageUpload({ images, onImagesChange, disabled }: ImageUploadProps) {
+  const navigate = useNavigate();
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
   const uploadFile = useCallback(async (file: File) => {
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      toast.error("Faça login para enviar imagens");
-      return null;
-    }
+    if (!user) return null;
 
     const ext = file.name.split(".").pop() || "jpg";
     const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
@@ -32,6 +39,7 @@ export function ImageUpload({ images, onImagesChange, disabled }: ImageUploadPro
 
     if (error) {
       console.error("Upload error:", error);
+      if (isPlanRefusal(error)) throw new PlanRefusedError();
       toast.error("Erro ao enviar imagem");
       return null;
     }
@@ -73,15 +81,23 @@ export function ImageUpload({ images, onImagesChange, disabled }: ImageUploadPro
 
     setIsUploading(true);
     try {
+      // Plan check BEFORE any byte is sent to storage
+      const access = await checkDiagnosticUploadAccess();
+      if (access === "login") return showLoginToast(navigate);
+      if (access === "upgrade") return showUpgradeToast(navigate);
+
       const urls = await Promise.all(validFiles.map(uploadFile));
       const validUrls = urls.filter(Boolean) as string[];
       if (validUrls.length > 0) {
         onImagesChange([...images, ...validUrls]);
       }
+    } catch (err) {
+      if (err instanceof PlanRefusedError) showUpgradeToast(navigate);
+      else toast.error("Erro ao enviar imagem");
     } finally {
       setIsUploading(false);
     }
-  }, [images, onImagesChange, uploadFile]);
+  }, [images, onImagesChange, uploadFile, navigate]);
 
   const removeImage = useCallback((index: number) => {
     onImagesChange(images.filter((_, i) => i !== index));
