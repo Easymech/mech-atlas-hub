@@ -1,10 +1,17 @@
 import { useState, useRef, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { ScanLine, Camera, X, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
+import {
+  checkDiagnosticUploadAccess,
+  isPlanRefusal,
+  showLoginToast,
+  showUpgradeToast,
+} from "@/lib/uploadAccess";
 
 interface OcrResult {
   codes: { code: string; confidence: string }[];
@@ -19,7 +26,9 @@ interface OcrScannerProps {
 const OCR_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ocr-scan`;
 
 export function OcrScanner({ onCodesFound, disabled }: OcrScannerProps) {
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
+  const [isChecking, setIsChecking] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
   const [result, setResult] = useState<OcrResult | null>(null);
@@ -125,6 +134,12 @@ export function OcrScanner({ onCodesFound, disabled }: OcrScannerProps) {
 
       if (!resp.ok) {
         const errData = await resp.json().catch(() => ({}));
+        if (resp.status === 403) {
+          setPreviewUrl(null);
+          setIsOpen(false);
+          showUpgradeToast(navigate);
+          return;
+        }
         throw new Error(errData.error || "Erro no scanner OCR");
       }
 
@@ -144,7 +159,7 @@ export function OcrScanner({ onCodesFound, disabled }: OcrScannerProps) {
       setIsScanning(false);
       URL.revokeObjectURL(localUrl);
     }
-  }, []);
+  }, [navigate]);
 
   const handleFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -175,11 +190,11 @@ export function OcrScanner({ onCodesFound, disabled }: OcrScannerProps) {
         type="button"
         variant="outline"
         size="sm"
-        onClick={() => setIsOpen(true)}
-        disabled={disabled}
+        onClick={openScanner}
+        disabled={disabled || isChecking}
         className="flex items-center gap-2 border-primary/30 text-primary hover:bg-primary/5"
       >
-        <ScanLine className="w-4 h-4" />
+        {isChecking ? <Loader2 className="w-4 h-4 animate-spin" /> : <ScanLine className="w-4 h-4" />}
         Scanner OCR
       </Button>
     );
