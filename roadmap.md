@@ -7,3 +7,4 @@
 - [ ] Etapa 5 — Botão "Gerenciar assinatura" (portal) + /planos redesenhada — depende da Etapa 3
 - [ ] Etapa 6 — Testes de pagamento em modo de teste — depende da Etapa 3
 - [ ] Testar recuperação de senha com e-mail real (precisa do usuário clicar no link recebido)
+- [x] Fotos (Scanner OCR e anexos do Diagnóstico IA) só são enviadas por assinantes PRO/ELITE — bloqueio no servidor antes do upload
