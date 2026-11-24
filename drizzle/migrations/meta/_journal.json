@@ -15,6 +15,13 @@
       "when": 1793466623055,
       "tag": "0001_diagnostic_images_upload_requires_pro",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795552916906,
+      "tag": "0002_content_images_owner_bound",
+      "breakpoints": true
     }
   ]
 }
