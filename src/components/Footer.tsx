@@ -98,8 +98,12 @@ export function Footer() {
         {/* Copyright */}
         <div className="mt-12 pt-6 border-t border-border flex flex-col sm:flex-row justify-between items-center gap-4">
           <p className="text-sm text-muted-foreground">
-            © 2025 MecTechPro. Todos os direitos reservados.
+            © 2026 MecTechPro. Todos os direitos reservados.
           </p>
+          <div className="flex gap-4 text-sm">
+            <Link to="/termos" className="text-muted-foreground hover:text-primary">Termos de Uso</Link>
+            <Link to="/privacidade" className="text-muted-foreground hover:text-primary">Política de Privacidade</Link>
+          </div>
           <p className="text-sm text-muted-foreground">
             Feito com 💛 para mecânicos profissionais
           </p>

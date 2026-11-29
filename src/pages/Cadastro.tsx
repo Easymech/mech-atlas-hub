@@ -160,6 +160,11 @@ export default function Cadastro() {
                 "Criar conta"
               )}
             </Button>
+            <p className="text-xs text-muted-foreground text-center">
+              Ao criar a conta, você concorda com os{" "}
+              <Link to="/termos" className="text-primary hover:underline">Termos de Uso</Link> e a{" "}
+              <Link to="/privacidade" className="text-primary hover:underline">Política de Privacidade</Link>.
+            </p>
           </form>
 
           <div className="mt-6 text-center">

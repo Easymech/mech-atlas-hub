@@ -2,6 +2,7 @@
 
 - [x] Etapa 1 — Fechar brechas: assinatura só alterada pelo servidor, IA/OCR exigem plano no servidor, detalhes técnicos só para ELITE, MCP respeita plano
 - [x] Etapa 2 — Esqueci minha senha + /redefinir-senha + troca de senha em Minha Conta (abas Assinatura e Segurança)
+- [x] Páginas Termos de Uso e Política de Privacidade (falta confirmar razão social/CNPJ e e-mail de contato real)
 - [ ] Etapa 3 — Ativar Stripe integrado em modo de teste e criar PRO R$ 39,90/mês e ELITE R$ 59,90/mês (aguarda: upgrade do workspace Lovable para Pro)
 - [ ] Etapa 4 — Checkout + webhook verificado (aprovado, renovação, falha, cancelamento, fim) — depende da Etapa 3
 - [ ] Etapa 5 — Botão "Gerenciar assinatura" (portal) + /planos redesenhada — depende da Etapa 3
