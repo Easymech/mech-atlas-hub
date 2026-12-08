@@ -22,6 +22,7 @@ export type Database = {
           item_id: string
           notes: string | null
         }
+        ComputedFields: never
         Insert: {
           checklist_id: string
           completed_at?: string
@@ -70,6 +71,7 @@ export type Database = {
           views: number | null
           year: number | null
         }
+        ComputedFields: never
         Insert: {
           brand?: string | null
           created_at?: string
@@ -121,6 +123,7 @@ export type Database = {
           user_id: string
           year: string | null
         }
+        ComputedFields: never
         Insert: {
           brand?: string | null
           content: string
@@ -180,6 +183,7 @@ export type Database = {
           tools_needed: string[] | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           brand?: string | null
           code: string
@@ -241,6 +245,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content_description?: string | null
           content_id: string
@@ -278,6 +283,7 @@ export type Database = {
           specifications: string | null
           torque_value: string | null
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -329,6 +335,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           brand: string
           created_at?: string
@@ -364,6 +371,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -390,6 +398,7 @@ export type Database = {
           search_term: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           filters?: Json | null
@@ -418,6 +427,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_hours?: number | null
@@ -468,6 +478,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cancel_at_period_end?: boolean
           created_at?: string
@@ -512,6 +523,7 @@ export type Database = {
           systems: number | null
           total: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
