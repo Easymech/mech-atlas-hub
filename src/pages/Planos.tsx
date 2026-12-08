@@ -57,7 +57,7 @@ const plans = [
   {
     id: "pro" as PlanType,
     name: "PRO",
-    price: "R$ 49,90",
+    price: "R$ 39,90",
     period: "/mês",
     icon: Zap,
     gradient: "from-primary to-accent",
@@ -69,7 +69,7 @@ const plans = [
   {
     id: "elite" as PlanType,
     name: "ELITE",
-    price: "R$ 89,90",
+    price: "R$ 59,90",
     period: "/mês",
     icon: Crown,
     gradient: "from-accent to-destructive",

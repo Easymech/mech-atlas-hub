@@ -10,5 +10,7 @@
 - [ ] Testar recuperação de senha com e-mail real (precisa do usuário clicar no link recebido)
 - [x] Fotos (Scanner OCR e anexos do Diagnóstico IA) só são enviadas por assinantes PRO/ELITE — bloqueio no servidor antes do upload
 - [x] Ocultar links antigos do Mercado Pago em /planos sem ativar cobrança
+- [x] Corrigir preços exibidos em /planos: PRO R$ 39,90/mês e ELITE R$ 59,90/mês
+- [ ] Atualizar e-mail e identificação do responsável em Termos e Privacidade — aguarda dados reais do usuário
 - [x] Criar imagem de compartilhamento do MECTECHPRO (1200×630, JPEG)
 - [ ] Configurar Open Graph e Twitter com a imagem de compartilhamento — imagem já servida pelo app em /mectechpro-compartilhamento.jpg; falta o endereço público (usuário vai fornecer outro) para escrever a URL absoluta em index.html
