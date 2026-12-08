@@ -16,7 +16,6 @@ import {
   Wrench,
   ClipboardList,
   Sparkles,
-  ArrowRight,
 } from "lucide-react";
 
 interface PlanFeature {
@@ -42,13 +41,6 @@ const features: PlanFeature[] = [
   { text: "Histórico completo de manutenção", free: false, pro: false, elite: true },
   { text: "Biblioteca técnica por marca", free: false, pro: false, elite: true },
 ];
-
-// TODO: Replace these with your actual payment links
-const PAYMENT_LINKS: Record<PlanType, string> = {
-  free: "",
-  pro: "https://mpago.la/1M6KG8m",
-  elite: "https://mpago.la/1oZLmB3",
-};
 
 const plans = [
   {
@@ -91,14 +83,6 @@ export default function Planos() {
   const { currentPlan } = useSubscription();
   const { user } = useAuth();
 
-  const handleSelectPlan = (planId: PlanType) => {
-    if (planId === "free") return;
-    const link = PAYMENT_LINKS[planId];
-    if (link && link !== "") {
-      window.open(link, "_blank");
-    }
-  };
-
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
@@ -121,6 +105,10 @@ export default function Planos() {
         {/* Plans Cards */}
         <section className="py-12 px-4 -mt-8">
           <div className="container mx-auto max-w-5xl">
+            <div role="status" className="mb-8 flex items-start gap-3 border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
+              <AlertTriangle className="h-5 w-5 shrink-0 text-primary" />
+              <p>Novas assinaturas temporariamente indisponíveis. A cobrança automática está em preparação; nenhum pagamento pode ser feito nesta página.</p>
+            </div>
             <div className="grid md:grid-cols-3 gap-6">
               {plans.map((plan) => {
                 const isCurrentPlan = currentPlan === plan.id;
@@ -180,11 +168,10 @@ export default function Planos() {
                       ) : null
                     ) : (
                       <Button
-                        onClick={() => handleSelectPlan(plan.id)}
+                        disabled
                         className={`w-full font-bold bg-gradient-to-r ${plan.gradient} text-primary-foreground`}
                       >
-                        {plan.cta}
-                        <ArrowRight className="w-4 h-4 ml-2" />
+                        Assinaturas em breve
                       </Button>
                     )}
                   </div>
