@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/legal/LegalPage";
 
 export default function Termos() {
   return (
-    <LegalPage title="Termos de Uso" updated="29 de novembro de 2026">
+    <LegalPage title="Termos de Uso" updated="8 de dezembro de 2026">
       <p>Ao criar uma conta ou usar o MecTechPro, você concorda com estes Termos. Se não concordar, não use o serviço.</p>
 
       <h2>1. O serviço</h2>
@@ -45,7 +45,7 @@ export default function Termos() {
       <p>Podemos atualizar estes Termos. Mudanças importantes serão avisadas no app.</p>
 
       <h2>9. Lei aplicável e contato</h2>
-      <p>Estes Termos seguem as leis do Brasil. Dúvidas: <a href="mailto:contato@mectechpro.com.br">contato@mectechpro.com.br</a>.</p>
+      <p>Estes Termos seguem as leis do Brasil. Dúvidas: <a href="mailto:Easymechanics@hotmail.com">Easymechanics@hotmail.com</a>.</p>
     </LegalPage>
   );
 }

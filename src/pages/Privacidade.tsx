@@ -2,7 +2,7 @@ import { LegalPage } from "@/components/legal/LegalPage";
 
 export default function Privacidade() {
   return (
-    <LegalPage title="Política de Privacidade" updated="29 de novembro de 2026">
+    <LegalPage title="Política de Privacidade" updated="8 de dezembro de 2026">
       <p>Esta Política explica quais dados o MecTechPro coleta, por que e quais são seus direitos, conforme a Lei Geral de Proteção de Dados (LGPD – Lei 13.709/2018).</p>
 
       <h2>1. Dados que coletamos</h2>
@@ -32,6 +32,7 @@ export default function Privacidade() {
       <h2>4. Estatísticas de visita</h2>
       <p>Usamos as estatísticas de visita da Lovable. Elas não usam cookies, não guardam nada no seu aparelho, não mantêm endereços IP e não identificam você. A Lovable coleta esses dados para nós. A <a href="https://lovable.dev/privacy" target="_blank" rel="noreferrer">política de privacidade da Lovable</a> explica como ela os trata.</p>
       <p>São registrados: páginas visitadas, de onde o visitante veio, país, navegador, sistema operacional e tipo de aparelho, tempo de permanência, velocidade das páginas, erros e cliques. Registramos cliques e outras ações de todos os visitantes, a menos que o seu navegador envie um sinal Global Privacy Control. Os dados detalhados ficam guardados por 90 dias e os resumos diários por um ano.</p>
+      <p>Contamos estatísticas básicas de visita para todos os visitantes: páginas visitadas, tempo na página, velocidade das páginas e erros. Isso não usa cookies e não identifica você.</p>
 
       <h2>5. Cookies e armazenamento no aparelho</h2>
       <ul>
@@ -46,7 +47,7 @@ export default function Privacidade() {
       <p>Cada usuário só acessa os próprios dados e fotos. As fotos ficam em armazenamento privado e são abertas por links temporários.</p>
 
       <h2>8. Seus direitos</h2>
-      <p>Você pode pedir acesso, correção, exportação ou exclusão dos seus dados, saber com quem os compartilhamos e revogar consentimentos. Envie o pedido para <a href="mailto:contato@mectechpro.com.br">contato@mectechpro.com.br</a>. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
+      <p>Você pode pedir acesso, correção, exportação ou exclusão dos seus dados, saber com quem os compartilhamos e revogar consentimentos. Envie o pedido para <a href="mailto:Easymechanics@hotmail.com">Easymechanics@hotmail.com</a>. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
 
       <h2>9. Alterações</h2>
       <p>Podemos atualizar esta Política. Mudanças importantes serão avisadas no app.</p>
