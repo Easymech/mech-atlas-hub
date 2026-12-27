@@ -1,73 +1,88 @@
-# Welcome to your Lovable project
+# MectechPro 1.0
 
-## Project info
+Crie uma plataforma moderna, intuitiva e visualmente impactante voltada para mecânica automotiva e máquinas pesadas, projetada para mecânicos, técnicos, estudantes e proprietários de equipamentos.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+A plataforma deve permitir que o usuário pesquise e encontre facilmente:
 
-## How can I edit this code?
+🔩 Diagramas elétricos completos (automóveis, caminhões, tratores, retroescavadeiras, escavadeiras, pá carregadeira, etc.)
 
-There are several ways of editing your application.
+🧰 Catálogos de peças com códigos, nomes, imagens e aplicações
 
-**Use Lovable**
+⚙️ Manuais de montagem e desmontagem
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+🛠️ Procedimentos de manutenção preventiva e corretiva
 
-Changes made via Lovable will be committed automatically to this repo.
+🚨 Diagnóstico de falhas e códigos de erro
 
-**Use your preferred IDE**
+📐 Esquemas hidráulicos, pneumáticos e eletrônicos
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+📊 Dados técnicos (torque, pressão, folgas, ajustes)
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+🎨 Design & Experiência do Usuário
 
-Follow these steps:
+Visual robusto, tecnológico e profissional
+
+Cores fortes e industriais (preto, amarelo, laranja, cinza metálico)
+
+Ícones claros e bem definidos para cada sistema (motor, hidráulico, elétrico, transmissão)
+
+Interface responsiva (desktop e celular)
+
+Campo de busca inteligente com filtros por:
+
+Marca
+
+Modelo
+
+Ano
+
+Tipo de máquina
+
+Sistema (elétrico, hidráulico, motor, transmissão)
+
+🧠 Funcionalidades Inteligentes
+
+Busca rápida por código de erro ou número da peça
+
+Visualização de diagramas com zoom e destaque de componentes
+
+Área de favoritos para salvar conteúdos importantes
+
+Sugestão automática de conteúdos relacionados
+
+Linguagem clara e técnica, porém fácil de entender
+
+🎯 Objetivo da Plataforma
+
+Ser a maior referência digital em mecânica automotiva e máquinas pesadas, facilitando o dia a dia do mecânico, reduzindo tempo de diagnóstico e aumentando a eficiência no reparo.
+
+💬 Tom de Comunicação
+
+Profissional
+
+Confiável
+
+Técnico
+
+Acessível para iniciantes e especialistas
+
+This project was built with [Lovable](https://lovable.dev).
+
+## Build with Lovable
+
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/1d1c2ae3-3326-41af-8424-debc2c0d7442).
+
+- **Ship faster**: describe what you want to build and Lovable handles the code.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+
+## Development
+
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
+git clone <this-repository-url>
+cd <repository-name>
 npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
 npm run dev
 ```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
