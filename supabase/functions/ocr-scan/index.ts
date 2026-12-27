@@ -1,10 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { requirePlan } from "../_shared/requirePlan.ts";
+import { authorizeDiagnosticImage, ocrBodySchema } from "../_shared/diagnosticInput.ts";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
 
 const systemPrompt = `Você é um sistema OCR especializado em leitura de códigos de erro de painéis de veículos, caminhões, máquinas pesadas e agrícolas.
 
@@ -33,16 +31,19 @@ serve(async (req) => {
     const access = await requirePlan(req, "pro", corsHeaders);
     if (access instanceof Response) return access;
 
-    const { imageUrl } = await req.json();
-    if (typeof imageUrl === "string" && !/^https:\/\//i.test(imageUrl)) {
+    const parsed = ocrBodySchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
       return new Response(JSON.stringify({ error: "URL da imagem inválida" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    if (!imageUrl) {
-      return new Response(JSON.stringify({ error: "URL da imagem é obrigatória" }), {
+    let imageUrl: string;
+    try {
+      imageUrl = await authorizeDiagnosticImage(parsed.data.imageUrl, Deno.env.get("SUPABASE_URL")!, access.userId, access.supabase);
+    } catch {
+      return new Response(JSON.stringify({ error: "Imagem não autorizada. Envie uma foto da sua própria conta." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });

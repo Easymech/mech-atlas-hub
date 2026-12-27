@@ -10,7 +10,7 @@ export async function requirePlan(
   req: Request,
   required: Plan,
   corsHeaders: Record<string, string>,
-): Promise<{ userId: string } | Response> {
+): Promise<{ userId: string; supabase: ReturnType<typeof createClient> } | Response> {
   const json = (status: number, error: string, code: string) =>
     new Response(JSON.stringify({ error, code }), {
       status,
@@ -47,5 +47,5 @@ export async function requirePlan(
     return json(403, `Recurso exclusivo para assinantes ${label}. Assine em /planos.`, "plan_required");
   }
 
-  return { userId };
+  return { userId, supabase };
 }

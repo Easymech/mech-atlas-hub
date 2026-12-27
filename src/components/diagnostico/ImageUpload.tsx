@@ -5,6 +5,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { supabase } from "@/integrations/supabase/client";
 import { Camera, X, ImagePlus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { PrivateDiagnosticImage } from "./PrivateDiagnosticImage";
 import {
   checkDiagnosticUploadAccess,
   isPlanRefusal,
@@ -44,18 +45,7 @@ export function ImageUpload({ images, onImagesChange, disabled }: ImageUploadPro
       return null;
     }
 
-    // Bucket is private — issue a signed URL (7 days) so it works in chat history
-    const { data: signed, error: signErr } = await supabase.storage
-      .from("diagnostic-images")
-      .createSignedUrl(path, 60 * 60 * 24 * 7);
-
-    if (signErr || !signed?.signedUrl) {
-      console.error("Signed URL error:", signErr);
-      toast.error("Erro ao gerar URL da imagem");
-      return null;
-    }
-
-    return signed.signedUrl;
+    return path;
   }, []);
 
   const handleFiles = useCallback(async (files: FileList | null) => {
@@ -110,7 +100,7 @@ export function ImageUpload({ images, onImagesChange, disabled }: ImageUploadPro
         <div className="flex gap-2 flex-wrap">
           {images.map((url, i) => (
             <div key={i} className="relative w-16 h-16 rounded-md overflow-hidden border border-border group">
-              <img src={url} alt={`Imagem ${i + 1}`} className="w-full h-full object-cover" />
+              <PrivateDiagnosticImage source={url} alt={`Imagem ${i + 1}`} className="w-full h-full object-cover" />
               <button
                 type="button"
                 onClick={() => removeImage(i)}

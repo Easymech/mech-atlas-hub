@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { FAULT_CODE_BASIC_COLUMNS, attachTechnicalDetails } from "@/lib/faultCodeDetails";
+import { literalSearchPattern } from "@/lib/securityInputs";
 
 export interface FaultCode {
   id: string;
@@ -64,7 +65,7 @@ function buildSearchFilter(query: string): string {
   }
 
   // Default: search code and description with ilike
-  return `code.ilike.%${q}%,description.ilike.%${q}%`;
+  return `code.ilike.${literalSearchPattern(q)},description.ilike.${literalSearchPattern(q)}`;
 }
 
 function applyFilters(query: any, filters: FaultCodeFilters) {

@@ -1,11 +1,9 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { requirePlan } from "../_shared/requirePlan.ts";
+import { authorizeDiagnosticImage, diagnosisBodySchema } from "../_shared/diagnosticInput.ts";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+const BASIC_COLUMNS = "id,code,brand,model,machine_type,system,description,severity,risk_level,module,code_type,data_source";
 
 // Extract fault codes from user text
 function extractFaultCodes(text: string): string[] {
@@ -66,7 +64,7 @@ async function queryFaultCodes(supabase: any, codes: string[], brand?: string) {
 
   let query = supabase
     .from("fault_codes")
-    .select("*")
+    .select(BASIC_COLUMNS)
     .in("code", cleanCodes)
     .limit(20);
 
@@ -76,7 +74,7 @@ async function queryFaultCodes(supabase: any, codes: string[], brand?: string) {
 
     query = supabase
       .from("fault_codes")
-      .select("*")
+      .select(BASIC_COLUMNS)
       .in("code", cleanCodes)
       .limit(20);
   }
@@ -94,7 +92,7 @@ async function queryBySymptoms(supabase: any, keywords: string[], brand?: string
 
   let query = supabase
     .from("fault_codes")
-    .select("*")
+    .select(BASIC_COLUMNS)
     .or(`description.ilike.%${keywords[0]}%,system.ilike.%${keywords[0]}%`)
     .limit(10);
 
@@ -387,15 +385,15 @@ serve(async (req) => {
     const access = await requirePlan(req, "pro", corsHeaders);
     if (access instanceof Response) return access;
 
-    const { messages, mode } = await req.json();
-    if (!Array.isArray(messages) || messages.length === 0 || messages.length > 60) {
+    const parsed = diagnosisBodySchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
       return new Response(JSON.stringify({ error: "Mensagens inválidas." }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    const { messages, mode } = parsed.data;
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
-    const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY is not configured");
@@ -403,7 +401,19 @@ serve(async (req) => {
 
     const isPremium = mode === "premium";
 
-    const supabase = createClient(SUPABASE_URL!, SUPABASE_SERVICE_ROLE_KEY!);
+    const supabase = access.supabase;
+    try {
+      for (const message of messages) {
+        if (message.images?.length) {
+          message.images = await Promise.all(message.images.map(url =>
+            authorizeDiagnosticImage(url, SUPABASE_URL!, access.userId, supabase)));
+        }
+      }
+    } catch {
+      return new Response(JSON.stringify({ error: "Imagem não autorizada. Envie uma foto da sua própria conta." }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const lastUserMsg = [...messages].reverse().find((m: any) => m.role === "user");
     const userText = lastUserMsg?.content || "";
@@ -431,6 +441,15 @@ serve(async (req) => {
       dbResults = await queryBySymptoms(supabase, symptomKeywords, brand);
     }
 
+    // The RPC itself enforces ELITE access; PRO receives only basic columns.
+    if (dbResults.length) {
+      const { data: details, error } = await supabase.rpc("get_fault_code_details", {
+        _ids: dbResults.map(row => row.id),
+      });
+      if (error) throw new Error("Não foi possível consultar os detalhes autorizados.");
+      const byId = new Map((details ?? []).map((row: any) => [row.id, row]));
+      dbResults = dbResults.map(row => ({ ...row, ...(byId.get(row.id) ?? {}) }));
+    }
     const dbContext = formatDbResults(dbResults);
 
     // Determine effective mode: hybrid logic

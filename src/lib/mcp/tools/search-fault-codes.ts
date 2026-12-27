@@ -2,6 +2,7 @@ declare const process: { env: Record<string, string | undefined> };
 import { createClient } from "@supabase/supabase-js";
 import { defineTool, type ToolContext } from "@lovable.dev/mcp-js";
 import { z } from "zod";
+import { literalSearchPattern } from "../../securityInputs";
 
 function db(ctx: ToolContext) {
   return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
@@ -30,7 +31,7 @@ export default defineTool({
     let q = supabase
       .from("fault_codes")
       .select("code,code_type,description,system,brand,model,severity,module")
-      .or(`code.ilike.%${query}%,description.ilike.%${query}%`)
+      .or(`code.ilike.${literalSearchPattern(query)},description.ilike.${literalSearchPattern(query)}`)
       .limit(limit ?? 20);
     if (brand) q = q.ilike("brand", `%${brand}%`);
     if (system) q = q.ilike("system", `%${system}%`);

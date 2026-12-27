@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useDebounce } from "./useDebounce";
+import { literalSearchPattern } from "@/lib/securityInputs";
 
 export interface SearchSuggestion {
   id: string;
@@ -23,7 +24,7 @@ export function useSmartSearch(query: string) {
         .from("fault_codes")
         .select("id, code, description, brand, system, severity")
         .or(
-          `code.ilike.%${debouncedQuery}%,description.ilike.%${debouncedQuery}%,brand.ilike.%${debouncedQuery}%,system.ilike.%${debouncedQuery}%`
+          `code.ilike.${literalSearchPattern(debouncedQuery)},description.ilike.${literalSearchPattern(debouncedQuery)},brand.ilike.${literalSearchPattern(debouncedQuery)},system.ilike.${literalSearchPattern(debouncedQuery)}`
         )
         .order("code", { ascending: true })
         .limit(8);

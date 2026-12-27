@@ -1,5 +1,8 @@
 # Roadmap — Assinatura mensal MecTech AI
 
+- [x] Auditoria de segurança — corrigidos os 11 alertas; modelo `.env.example` sem valores; 14 testes automatizados e verificações com a conta do usuário aprovados
+- [ ] Ignorar e retirar `.env` do versionamento — bloqueado: `.gitignore` e `.env` são gerenciados pela plataforma; requer ajuste pelo usuário
+
 - [x] Etapa 1 — Fechar brechas: assinatura só alterada pelo servidor, IA/OCR exigem plano no servidor, detalhes técnicos só para ELITE, MCP respeita plano
 - [x] Etapa 2 — Esqueci minha senha + /redefinir-senha + troca de senha em Minha Conta (abas Assinatura e Segurança)
 - [x] Páginas Termos de Uso e Política de Privacidade (e-mail real confirmado; falta identificação do responsável)

@@ -9,6 +9,14 @@ import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { createClient } from "npm:@supabase/supabase-js@^2.90.0";
 import { defineTool } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z } from "npm:zod@^3.25.76";
+
+// src/lib/securityInputs.ts
+function literalSearchPattern(value) {
+  const escaped = value.replace(/\\/g, "\\\\").replace(/[%_*]/g, "\\$&");
+  return JSON.stringify(`%${escaped}%`);
+}
+
+// src/lib/mcp/tools/search-fault-codes.ts
 function db(ctx) {
   return createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
@@ -31,7 +39,7 @@ var search_fault_codes_default = defineTool({
       return { content: [{ type: "text", text: "N\xE3o autenticado" }], isError: true };
     }
     const supabase = db(ctx);
-    let q = supabase.from("fault_codes").select("code,code_type,description,system,brand,model,severity,module").or(`code.ilike.%${query}%,description.ilike.%${query}%`).limit(limit ?? 20);
+    let q = supabase.from("fault_codes").select("code,code_type,description,system,brand,model,severity,module").or(`code.ilike.${literalSearchPattern(query)},description.ilike.${literalSearchPattern(query)}`).limit(limit ?? 20);
     if (brand) q = q.ilike("brand", `%${brand}%`);
     if (system) q = q.ilike("system", `%${system}%`);
     const { data, error } = await q;

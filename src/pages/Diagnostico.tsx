@@ -21,6 +21,7 @@ import { useSaveDiagnostic } from "@/hooks/useDiagnostics";
 import { useAuth } from "@/contexts/AuthContext";
 import { PaywallOverlay } from "@/components/PaywallOverlay";
 import { ImageUpload } from "@/components/diagnostico/ImageUpload";
+import { PrivateDiagnosticImage } from "@/components/diagnostico/PrivateDiagnosticImage";
 import { OcrScanner } from "@/components/diagnostico/OcrScanner";
 import { GuidedMaintenance } from "@/components/diagnostico/GuidedMaintenance";
 import { DiagnosisSummary } from "@/components/diagnostico/DiagnosisSummary";
@@ -87,7 +88,7 @@ function MessageBubble({ msg }: { msg: DiagnosisMessage }) {
         {msg.images && msg.images.length > 0 && (
           <div className="flex gap-2 flex-wrap mb-2">
             {msg.images.map((url, i) => (
-              <img key={i} src={url} alt={`Anexo ${i + 1}`}
+              <PrivateDiagnosticImage key={i} source={url} alt={`Anexo ${i + 1}`}
                 className="w-20 h-20 object-cover rounded-md border border-primary-foreground/20" />
             ))}
           </div>

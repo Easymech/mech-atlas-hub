@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -33,12 +33,15 @@ export function OcrScanner({ onCodesFound, disabled }: OcrScannerProps) {
   const [isScanning, setIsScanning] = useState(false);
   const [result, setResult] = useState<OcrResult | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [imagePath, setImagePath] = useState<string | null>(null);
+  useEffect(() => () => { if (previewUrl?.startsWith("blob:")) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
   const cameraRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const reset = useCallback(() => {
     setResult(null);
     setPreviewUrl(null);
+    setImagePath(null);
     setIsOpen(false);
   }, []);
 
@@ -103,18 +106,8 @@ export function OcrScanner({ onCodesFound, disabled }: OcrScannerProps) {
         return;
       }
 
-      const { data: signed, error: signErr } = await supabase.storage
-        .from("diagnostic-images")
-        .createSignedUrl(path, 60 * 60 * 24 * 7);
-
-      if (signErr || !signed?.signedUrl) {
-        toast.error("Erro ao gerar URL da imagem");
-        console.error("Signed URL error:", signErr);
-        return;
-      }
-
-      const imageUrl = signed.signedUrl;
-      setPreviewUrl(imageUrl);
+      const imageUrl = path;
+      setImagePath(path);
       setIsUploading(false);
       setIsScanning(true);
 
@@ -157,7 +150,6 @@ export function OcrScanner({ onCodesFound, disabled }: OcrScannerProps) {
     } finally {
       setIsUploading(false);
       setIsScanning(false);
-      URL.revokeObjectURL(localUrl);
     }
   }, [navigate]);
 
@@ -168,11 +160,11 @@ export function OcrScanner({ onCodesFound, disabled }: OcrScannerProps) {
   }, [uploadAndScan]);
 
   const handleUseCodes = useCallback(() => {
-    if (!result || result.codes.length === 0 || !previewUrl) return;
+    if (!result || result.codes.length === 0 || !imagePath) return;
     const codes = result.codes.map(c => c.code);
-    onCodesFound(codes, previewUrl);
+    onCodesFound(codes, imagePath);
     reset();
-  }, [result, previewUrl, onCodesFound, reset]);
+  }, [result, imagePath, onCodesFound, reset]);
 
   const confidenceBadge = (confidence: string) => {
     const map: Record<string, { variant: "default" | "secondary" | "destructive"; label: string }> = {
